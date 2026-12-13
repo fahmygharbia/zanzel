@@ -53,6 +53,7 @@ builder.Services.AddSingleton<ToolLocator>();
 builder.Services.AddSingleton<InspectCache>();
 builder.Services.AddSingleton<FeedReader>();
 builder.Services.AddSingleton<YtDlpService>();
+builder.Services.AddSingleton<YtDlpArguments>();
 builder.Services.AddSingleton<FfmpegService>();
 builder.Services.AddSingleton<DirectDownloader>();
 builder.Services.AddSingleton<JobStore>();

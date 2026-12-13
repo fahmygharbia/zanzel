@@ -11,15 +11,17 @@ public sealed class JobRunner
     private readonly ToolLocator _tools;
     private readonly SettingsStore _settings;
     private readonly YtDlpService _ytdlp;
+    private readonly YtDlpArguments _arguments;
     private readonly FfmpegService _ffmpeg;
     private readonly DirectDownloader _direct;
 
-    public JobRunner(ToolLocator tools, SettingsStore settings, YtDlpService ytdlp, FfmpegService ffmpeg,
-        DirectDownloader direct)
+    public JobRunner(ToolLocator tools, SettingsStore settings, YtDlpService ytdlp, YtDlpArguments arguments,
+        FfmpegService ffmpeg, DirectDownloader direct)
     {
         _tools = tools;
         _settings = settings;
         _ytdlp = ytdlp;
+        _arguments = arguments;
         _ffmpeg = ffmpeg;
         _direct = direct;
     }
@@ -174,7 +176,7 @@ public sealed class JobRunner
     /// <summary>Returns the downloaded file path, or null when the job was canceled.</summary>
     private async Task<string?> DownloadAsync(DownloadJob job, AppSettingsModel settings, string folder, CancellationToken ct)
     {
-        var args = _ytdlp.BuildDownloadArgs(job, settings, folder);
+        var args = _arguments.BuildDownloadArgs(job, settings, folder);
         var result = await ProcessRunner.RunAsync(_tools.YtDlp!, args, folder,
             line => OnYtDlpLine(job, line), null, ct);
 
@@ -182,7 +184,7 @@ public sealed class JobRunner
 
         if (result.ExitCode != 0)
         {
-            var (code, message) = YtDlpService.MapError(result.StdErr + "\n" + result.StdOut);
+            var (code, message) = YtDlpOutput.MapError(result.StdErr + "\n" + result.StdOut);
 
             // Some hosts refuse --download-sections. Download the whole item, then cut it
             // locally with ffmpeg. The user still gets the clip.
@@ -190,14 +192,14 @@ public sealed class JobRunner
             {
                 job.SegmentFallbackDone = true;
                 job.AddLog("section download refused; downloading the full item and cutting locally");
-                var fullArgs = _ytdlp.BuildDownloadArgs(job, settings, folder, forceFullDownload: true);
+                var fullArgs = _arguments.BuildDownloadArgs(job, settings, folder, forceFullDownload: true);
                 result = await ProcessRunner.RunAsync(_tools.YtDlp!, fullArgs, folder,
                     line => OnYtDlpLine(job, line), null, ct);
 
                 if (result.Canceled || ct.IsCancellationRequested) return null;
                 if (result.ExitCode != 0)
                 {
-                    var mapped = YtDlpService.MapError(result.StdErr + "\n" + result.StdOut);
+                    var mapped = YtDlpOutput.MapError(result.StdErr + "\n" + result.StdOut);
                     throw new ZanzelException(mapped.Code, mapped.Message, result.ErrorTail());
                 }
 
@@ -248,9 +250,9 @@ public sealed class JobRunner
 
     private static void OnYtDlpLine(DownloadJob job, string line)
     {
-        if (line.StartsWith(YtDlpService.FileMarker, StringComparison.Ordinal))
+        if (line.StartsWith(YtDlpArguments.FileMarker, StringComparison.Ordinal))
         {
-            var path = line[YtDlpService.FileMarker.Length..].Trim();
+            var path = line[YtDlpArguments.FileMarker.Length..].Trim();
             if (path.Length > 0) job.FilePath = path;
             return;
         }

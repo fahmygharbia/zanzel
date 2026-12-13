@@ -44,11 +44,11 @@ public class JobRunnerProgressTests
 
 public class YtDlpArgumentTests
 {
-    private static YtDlpService BuildService(out ToolLocator tools)
+    private static YtDlpArguments BuildService(out ToolLocator tools)
     {
         var settings = new SettingsStore();
         tools = new ToolLocator(settings);
-        return new YtDlpService(tools, settings, new FeedReader(), new InspectCache(), new DirectDownloader());
+        return new YtDlpArguments(tools, new InspectCache());
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class YtDlpArgumentTests
     [InlineData(3725, "01:02:05")]
     public void FormatsSectionTimes(double seconds, string expected)
     {
-        Assert.Equal(expected, YtDlpService.Hms(seconds));
+        Assert.Equal(expected, YtDlpArguments.Hms(seconds));
     }
 }
 
@@ -167,7 +167,7 @@ public class ErrorMappingTests
     [InlineData("ERROR: something nobody has seen before", "download_failed")]
     public void MapsYtDlpErrorsToCodes(string output, string expected)
     {
-        var (code, message) = YtDlpService.MapError(output);
+        var (code, message) = YtDlpOutput.MapError(output);
         Assert.Equal(expected, code.ToString());
         Assert.False(string.IsNullOrWhiteSpace(message));
     }

@@ -1,4 +1,5 @@
 using Zanzel.Core.Models;
+using Zanzel.Core.Services;
 
 namespace Zanzel.Tests;
 
@@ -44,5 +45,27 @@ public class VocabularyTests
         Assert.Equal("download", JobStage.download.ToString());
         Assert.Equal(JobStage.scheduled, Vocabulary.ParseStage("scheduled"));
         Assert.Equal(JobStage.queued, Vocabulary.ParseStage("no-such-stage"));
+    }
+}
+
+/// <summary>
+/// The download progress line is written by yt-dlp using a template Zanzel passes on the command
+/// line, and read back by Zanzel's own parser. If the two ever drift apart the bar stops moving and
+/// nothing else complains, so the pair is pinned here.
+/// </summary>
+public class ProgressLineTests
+{
+    [Fact]
+    public void TheTemplateProducesTheLineTheParserReads()
+    {
+        Assert.StartsWith("download:ZANZEL_PROG|", YtDlpArguments.ProgressTemplate);
+        Assert.Equal(YtDlpArguments.ProgressTemplate, YtDlpService.ProgressTemplate);
+
+        var job = new DownloadJob();
+        JobRunner.ParseProgress(job, "download:ZANZEL_PROG|1048576|2097152|2097152|524288|4|1|2");
+
+        Assert.Equal(50, job.Percent);
+        Assert.Equal(1048576, job.DownloadedBytes);
+        Assert.Equal(2097152, job.TotalBytes);
     }
 }

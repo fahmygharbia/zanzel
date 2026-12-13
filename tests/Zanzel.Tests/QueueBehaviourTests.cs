@@ -57,8 +57,8 @@ public class QueueBehaviourTests
     public void DownloadsResumeInsteadOfRestarting()
     {
         var store = new SettingsStore();
-        var service = new YtDlpService(new ToolLocator(store), store, new FeedReader(), new InspectCache(), new DirectDownloader());
-        var args = service.BuildDownloadArgs(new DownloadJob { Url = "https://example.com/v" }, new AppSettingsModel(), "/tmp");
+        var arguments = new YtDlpArguments(new ToolLocator(store), new InspectCache());
+        var args = arguments.BuildDownloadArgs(new DownloadJob { Url = "https://example.com/v" }, new AppSettingsModel(), "/tmp");
 
         Assert.Contains("--continue", args);
         Assert.Contains("--part", args);

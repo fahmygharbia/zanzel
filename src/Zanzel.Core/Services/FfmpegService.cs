@@ -180,7 +180,7 @@ public sealed class FfmpegService
         if (result.ExitCode != 0 || !File.Exists(tempPath))
         {
             TryDelete(tempPath);
-            var (code, message) = YtDlpService.MapError(result.StdErr);
+            var (code, message) = YtDlpOutput.MapError(result.StdErr);
             throw new ZanzelException(code == JobErrorCode.download_failed ? JobErrorCode.compress_failed : code,
                 "Compression failed.", result.ErrorTail());
         }
@@ -192,7 +192,7 @@ public sealed class FfmpegService
         {
             var target = UniquePath(Path.Combine(dir, baseName + "_compressed" + outputExt));
             File.Move(tempPath, target);
-            log?.Invoke($"compress: {YtDlpService.FormatBytes(before)} -> {YtDlpService.FormatBytes(after)} (kept original)");
+            log?.Invoke($"compress: {YtDlpOutput.FormatBytes(before)} -> {YtDlpOutput.FormatBytes(after)} (kept original)");
             return target;
         }
 
@@ -201,7 +201,7 @@ public sealed class FfmpegService
             : UniquePath(Path.ChangeExtension(inputPath, outputExt));
         File.Delete(inputPath);
         File.Move(tempPath, finalPath);
-        log?.Invoke($"compress: {YtDlpService.FormatBytes(before)} -> {YtDlpService.FormatBytes(after)}");
+        log?.Invoke($"compress: {YtDlpOutput.FormatBytes(before)} -> {YtDlpOutput.FormatBytes(after)}");
         return finalPath;
     }
 

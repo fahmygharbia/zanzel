@@ -8,8 +8,8 @@ public class SettingsFeatureTests
     private static List<string> ArgsFor(AppSettingsModel settings, DownloadJob job)
     {
         var store = new SettingsStore();
-        var service = new YtDlpService(new ToolLocator(store), store, new FeedReader(), new InspectCache(), new DirectDownloader());
-        return service.BuildDownloadArgs(job, settings, "/tmp");
+        var arguments = new YtDlpArguments(new ToolLocator(store), new InspectCache());
+        return arguments.BuildDownloadArgs(job, settings, "/tmp");
     }
 
     [Fact]

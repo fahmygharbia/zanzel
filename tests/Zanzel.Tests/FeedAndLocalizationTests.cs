@@ -160,7 +160,7 @@ public class MediaParsingTests
               ]
             }
             """;
-        var info = YtDlpService.ParseJson(json, "https://example.com/v");
+        var info = YtDlpOutput.ParseJson(json, "https://example.com/v");
         Assert.Equal("video", info.Kind);
         Assert.Equal("A video", info.Title);
         Assert.Equal(90, info.DurationSeconds);
@@ -185,7 +185,7 @@ public class MediaParsingTests
               ]
             }
             """;
-        var info = YtDlpService.ParseJson(json, "https://example.com/list");
+        var info = YtDlpOutput.ParseJson(json, "https://example.com/list");
         Assert.Equal("playlist", info.Kind);
         Assert.Equal(2, info.Entries.Count);
         Assert.Equal(2, info.EntryCount);
@@ -199,7 +199,7 @@ public class MediaParsingTests
         const string json = """
             {"_type":"playlist","title":"L","entries":[{"id":"xyz","title":"X","url":"xyz"}]}
             """;
-        var info = YtDlpService.ParseJson(json, "https://example.com/list");
+        var info = YtDlpOutput.ParseJson(json, "https://example.com/list");
         Assert.Equal("", info.Entries[0].Url);
     }
 }
