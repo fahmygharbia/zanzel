@@ -241,6 +241,9 @@ internal static class DesktopHost
   return JSON.stringify({
     step: 'ready',
     hiddenField: field ? field.hidden : null,
+    resultHidden: document.querySelector('#result') ? document.querySelector('#result').hidden : null,
+    toast: (document.querySelector('#toast') || {}).textContent || '',
+    inspectBusy: (document.querySelector('#inspect-btn') || {}).textContent || '',
     options: select.options.length,
     rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
     pointerEvents: cs.pointerEvents,
