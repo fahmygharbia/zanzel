@@ -482,6 +482,14 @@ if (-not $SkipCaptures) {
 
 $script:checks | ConvertTo-Json | Set-Content (Join-Path $OutDir "checks.json")
 
+# The app has no console, so its own log is the only place a crash shows up.
+if (Test-Path -LiteralPath $logPath) {
+    Write-Host ""
+    Write-Host "--- app log, last 15 lines ---"
+    Get-Content -LiteralPath $logPath -Tail 15 | ForEach-Object { Write-Host $_ }
+    Write-Host "--- end of app log ---"
+}
+
 Write-Host ""
 Write-Host "$($script:checks.Count - $script:failures.Count)/$($script:checks.Count) checks passed"
 if ($script:failures.Count -gt 0) {
