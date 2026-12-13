@@ -123,7 +123,7 @@ wixl -a x64 -o release/Zanzel-1.0.0-x64.msi installer/Zanzel.wxs
 ## الاختبارات
 
 ```bash
-dotnet test                                  # 117 اختبار وحدة
+dotnet test                                  # 131 اختبار وحدة
 python3 scripts/e2e-test.py                  # اختبارات حيّة على خدمة شغّالة
 ```
 

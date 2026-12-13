@@ -1,8 +1,15 @@
+<p align="center">
+  <b>English</b> ·
+  <a href="TESTED.ar.md">العربية</a> ·
+  <a href="TESTED.es.md">Español</a> ·
+  <a href="TESTED.fr.md">Français</a>
+</p>
+
 # Zanzel - what was tested, and what was not
 
-Tested on a Linux x64 machine with .NET 10.0.405, yt-dlp 2026.10.21 and ffmpeg 8.1.3.
-The Windows build compiles for `win-x64` from the same source but was not run on Windows
-here; see the last section.
+Two machines do the testing. A Linux x64 machine runs the unit tests and the live end-to-end script
+(.NET 10.0.405, yt-dlp 2026.10.21, ffmpeg 8.1.3). A Windows runner builds the real app, starts it and
+drives it on every push. This file says which check ran where, and what nobody has run yet.
 
 ## Tested for real (each item ran end to end, files verified with ffprobe)
 
@@ -27,7 +34,7 @@ here; see the last section.
 | 18 | Settings round-trip (speed, subtitles, folders, clipboard, notifications) | unit tests | saved and reloaded |
 | 19 | Download a real image | gstatic.com JPG | 43 KB, filed under `Images` |
 | 20 | Download a real document | pdfobject.com PDF | 18 KB, filed under `Documents` |
-| 21 | Unit tests | `dotnet test` | 117 passed |
+| 21 | Unit tests | `dotnet test` | 131 passed |
 
 Run them yourself:
 
@@ -118,7 +125,7 @@ signed in to YouTube.
 
 | Check | Result |
 |---|---|
-| `dotnet test` | 117 passed, 0 failed |
+| `dotnet test` | 131 passed, 0 failed |
 | Service starts and answers `/api/settings` | yes, same JSON shape as before |
 | Service prints anything to the console | no, zero bytes of output |
 | PE subsystem of `Zanzel.Api.exe` | 2 (Windows GUI), so no console window can attach |

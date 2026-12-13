@@ -141,7 +141,7 @@ Windows.
 ## Tests
 
 ```bash
-dotnet test                                  # 117 tests unitaires
+dotnet test                                  # 131 tests unitaires
 python3 scripts/e2e-test.py                  # tests réels contre un service démarré
 ```
 

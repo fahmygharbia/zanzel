@@ -134,7 +134,7 @@ WiX 4 y posteriores no pueden crear un MSI en Linux: llaman a la API del instala
 ## Pruebas
 
 ```bash
-dotnet test                                  # 117 pruebas unitarias
+dotnet test                                  # 131 pruebas unitarias
 python3 scripts/e2e-test.py                  # pruebas reales contra un servicio en marcha
 ```
 

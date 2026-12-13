@@ -134,7 +134,7 @@ later cannot build an MSI on Linux at all: they call the Windows installer API.
 ## Tests
 
 ```bash
-dotnet test                                  # 117 unit tests
+dotnet test                                  # 131 unit tests
 python3 scripts/e2e-test.py                  # live checks against a running service
 ```
 
