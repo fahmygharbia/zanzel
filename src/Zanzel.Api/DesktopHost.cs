@@ -120,9 +120,8 @@ internal static class DesktopHost
                 // using the quality control.
                 if (Environment.GetEnvironmentVariable("ZANZEL_UI_SELFTEST") == "1")
                 {
-                    var script = SelfTestScript;
-                    var report = await web.ExecuteScriptAsync(script);
-                    StartupLog.Write($"uitest: {(report ?? "").Trim().Trim('"')}");
+                    var report = await RunUiSelfTest(web);
+                    StartupLog.Write($"uitest: {report}");
                 }
             }
             catch
@@ -206,34 +205,42 @@ internal static class DesktopHost
 
 
     /// <summary>
-    /// Fills the paste box with a stream that needs a merge, presses Inspect, waits for the
-    /// quality control to appear, then reports whether anything covers it.
+    /// Fills the paste box with a stream that needs a merge, presses Inspect, waits for the quality
+    /// control, then clicks it the way a person would and reports whether the list opens. Runs only
+    /// when the Windows smoke test sets ZANZEL_UI_SELFTEST=1.
     /// </summary>
-    private const string SelfTestScript = @"
-(async () => {
-  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    private static async Task<string> RunUiSelfTest(Microsoft.Web.WebView2.WinForms.WebView2 web)
+    {
+        static string Unquote(string? json) => (json ?? "").Trim().Trim('"').Replace("\\\"", "\"");
+
+        // 1. Fill the box and press Inspect. Synchronous: ExecuteScriptAsync does not await promises.
+        await web.ExecuteScriptAsync(@"
+(function () {
   const url = document.querySelector('#url-input');
   const form = document.querySelector('#inspect-form');
-  if (!url || !form) return JSON.stringify({ step: 'no form' });
+  if (!url || !form) return 'no-form';
   url.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   url.dispatchEvent(new Event('input', { bubbles: true }));
   form.requestSubmit();
-  let select = null;
-  for (let i = 0; i < 40; i++) {
-    await wait(500);
-    const field = document.querySelector('#quality-field');
-    select = document.querySelector('#quality-select');
-    if (select && field && !field.hidden && select.options.length > 0) break;
-    select = null;
-  }
-  if (!select) return JSON.stringify({ step: 'no select' });
+  return 'submitted';
+})()");
+
+        // 2. Poll until the quality control has options, then describe it.
+        const string probe = @"
+(function () {
+  const field = document.querySelector('#quality-field');
+  const select = document.querySelector('#quality-select');
+  if (!select) return JSON.stringify({ step: 'no-select' });
   const r = select.getBoundingClientRect();
   const cx = Math.round(r.left + r.width / 2);
   const cy = Math.round(r.top + r.height / 2);
   const top = document.elementFromPoint(cx, cy);
   const cs = getComputedStyle(select);
+  let openSupported = false;
+  try { document.querySelector('#quality-select').matches(':open'); openSupported = true; } catch (e) { }
   return JSON.stringify({
     step: 'ready',
+    hiddenField: field ? field.hidden : null,
     options: select.options.length,
     rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
     pointerEvents: cs.pointerEvents,
@@ -241,10 +248,38 @@ internal static class DesktopHost
     display: cs.display,
     disabled: select.disabled,
     topIsSelect: top === select,
-    topTag: top ? top.tagName + (top.id ? '#' + top.id : '') : null
+    topTag: top ? top.tagName + (top.id ? '#' + top.id : '') : null,
+    openSupported: openSupported,
+    wasOpen: openSupported ? select.matches(':open') : null
   });
-})()
-";
+})()";
+
+        var state = "";
+        for (var i = 0; i < 40; i++)
+        {
+            state = Unquote(await web.ExecuteScriptAsync(probe));
+            if (state.Contains("\"step\":\"ready\"") && !state.Contains("\"options\":0")) break;
+            await Task.Delay(500);
+        }
+        if (!state.Contains("ready")) return state;
+
+        // 3. Click it where a person would, through the DevTools protocol so it is a real mouse click.
+        var rectJson = await web.ExecuteScriptAsync(
+            "(function(){const s=document.querySelector('#quality-select');const r=s.getBoundingClientRect();return JSON.stringify([Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]);})()");
+        var parts = Unquote(rectJson).Trim('[', ']').Split(',');
+        if (parts.Length == 2 && int.TryParse(parts[0], out var x) && int.TryParse(parts[1], out var y))
+        {
+            foreach (var kind in new[] { "mousePressed", "mouseReleased" })
+            {
+                await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",
+                    "{\"type\":\"" + kind + "\",\"x\":" + x + ",\"y\":" + y + ",\"button\":\"left\",\"clickCount\":1}");
+            }
+        }
+        await Task.Delay(400);
+        var after = Unquote(await web.ExecuteScriptAsync(
+            "(function(){const s=document.querySelector('#quality-select');let o=null;try{o=s.matches(':open');}catch(e){}return JSON.stringify({wasOpen:o});})()"));
+        return state.TrimEnd('}') + ",\"afterClick\":" + after + "}";
+    }
 
     private static void ShowFailure(Form window, string message, Exception ex)
     {
