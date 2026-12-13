@@ -155,6 +155,15 @@
             <Component Id="cc2379f8b339154427c11bc49" Guid="C2379F8B-3391-5442-7C11-BC4904A1EF23">
               <File Id="fc2379f8b339154427c11bc49" Source="../release/payload/docs/PRIVACY.md" Name="PRIVACY.md" KeyPath="yes" />
             </Component>
+            <Component Id="ced4192aaf942caf9e634e9bf" Guid="ED4192AA-F942-CAF9-E634-E9BF97301FF9">
+              <File Id="fed4192aaf942caf9e634e9bf" Source="../release/payload/docs/README.ar.md" Name="README.ar.md" KeyPath="yes" />
+            </Component>
+            <Component Id="ca17ce020a6c2b01edd4dd235" Guid="A17CE020-A6C2-B01E-DD4D-D2351E1333D6">
+              <File Id="fa17ce020a6c2b01edd4dd235" Source="../release/payload/docs/README.es.md" Name="README.es.md" KeyPath="yes" />
+            </Component>
+            <Component Id="c5d1932312a9134015571957f" Guid="5D193231-2A91-3401-5571-957FFEB12806">
+              <File Id="f5d1932312a9134015571957f" Source="../release/payload/docs/README.fr.md" Name="README.fr.md" KeyPath="yes" />
+            </Component>
             <Component Id="cda753f9f6283ee2fe8455cbf" Guid="DA753F9F-6283-EE2F-E845-5CBFA1AE9B64">
               <File Id="fda753f9f6283ee2fe8455cbf" Source="../release/payload/docs/README.md" Name="README.md" KeyPath="yes" />
             </Component>
@@ -163,9 +172,6 @@
             </Component>
             <Component Id="c51e498ae72286a3a9c5b2584" Guid="51E498AE-7228-6A3A-9C5B-25841EF652AD">
               <File Id="f51e498ae72286a3a9c5b2584" Source="../release/payload/docs/THIRD-PARTY.md" Name="THIRD-PARTY.md" KeyPath="yes" />
-            </Component>
-            <Component Id="ca01e9c54fbffe77e1e1571c4" Guid="A01E9C54-FBFF-E77E-1E15-71C45BE46A25">
-              <File Id="fa01e9c54fbffe77e1e1571c4" Source="../release/payload/docs/install-shortcut.ps1" Name="install-shortcut.ps1" KeyPath="yes" />
             </Component>
             <Component Id="cd36c655d0b2e666318116d35" Guid="D36C655D-0B2E-6663-1811-6D3594383ED1">
               <File Id="fd36c655d0b2e666318116d35" Source="../release/payload/docs/screenshot-ar.png" Name="screenshot-ar.png" KeyPath="yes" />
@@ -221,10 +227,12 @@
       <ComponentRef Id="cf3fa99a0c4e6e7a30ac9fce2" />
       <ComponentRef Id="c2431b8e04ac20757cd059cc8" />
       <ComponentRef Id="cc2379f8b339154427c11bc49" />
+      <ComponentRef Id="ced4192aaf942caf9e634e9bf" />
+      <ComponentRef Id="ca17ce020a6c2b01edd4dd235" />
+      <ComponentRef Id="c5d1932312a9134015571957f" />
       <ComponentRef Id="cda753f9f6283ee2fe8455cbf" />
       <ComponentRef Id="cbae1b813a09dd9dfeb5be8b5" />
       <ComponentRef Id="c51e498ae72286a3a9c5b2584" />
-      <ComponentRef Id="ca01e9c54fbffe77e1e1571c4" />
       <ComponentRef Id="cd36c655d0b2e666318116d35" />
       <ComponentRef Id="c5b8b154295429badcd2afd6d" />
       <ComponentRef Id="c2e973c5a3b8a257bc31776fb" />
