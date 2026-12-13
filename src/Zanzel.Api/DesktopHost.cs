@@ -171,6 +171,22 @@ internal static class DesktopHost
             }
         };
 
+        // Overflow is a question about a width, so the window reports the page's width and scroll
+        // width every time it is resized. The Windows test reads those lines.
+        var resizeTimer = new System.Windows.Forms.Timer { Interval = 500 };
+        resizeTimer.Tick += async (_, _) =>
+        {
+            resizeTimer.Stop();
+            try
+            {
+                var probe = await web.ExecuteScriptAsync(
+                    "JSON.stringify({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, inner: window.innerWidth})");
+                StartupLog.Write($"layout: {(probe ?? "").Trim().Trim('"').Replace("\\\"", "\"")}");
+            }
+            catch { }
+        };
+        window.Resize += (_, _) => { resizeTimer.Stop(); resizeTimer.Start(); };
+
         StartupLog.Write("window created");
         window.FormClosed += (_, _) =>
         {

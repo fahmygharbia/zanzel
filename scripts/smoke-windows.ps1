@@ -200,6 +200,30 @@ if (Test-Path -LiteralPath $logPath) {
     }
 }
 
+# --- the page does not overflow sideways at other window widths either ---
+Add-Type -Namespace ZanzelWin -Name Resize -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int x, int y, int w, int h, bool repaint);
+'@
+foreach ($size in @(@(800, 600), @(1280, 800))) {
+    $before = (Select-String -Path $logPath -Pattern 'layout: ' | Select-Object -Last 1)
+    try { [ZanzelWin.Resize]::MoveWindow($window.Handle, 24, 24, $size[0], $size[1], $true) | Out-Null } catch { }
+    Start-Sleep -Seconds 3
+    $line = $null
+    for ($i = 0; $i -lt 8 -and -not $line; $i++) {
+        $candidate = (Select-String -Path $logPath -Pattern 'layout: (.*)$' | Select-Object -Last 1)
+        if ($candidate -and (-not $before -or $candidate.LineNumber -gt $before.LineNumber)) { $line = $candidate }
+        else { Start-Sleep -Seconds 1 }
+    }
+    if ($line) {
+        $json = $line.Matches[0].Groups[1].Value
+        $layout = $json | ConvertFrom-Json
+        Check ("no sideways overflow at {0}x{1}" -f $size[0], $size[1]) ($layout.scroll -le ($layout.client + 1)) ("scroll {0} vs client {1}" -f $layout.scroll, $layout.client)
+    } else {
+        Check ("no sideways overflow at {0}x{1}" -f $size[0], $size[1]) $false "the window did not report its width"
+    }
+}
+try { [ZanzelWin.Resize]::MoveWindow($window.Handle, 24, 24, 976, 672, $true) | Out-Null } catch { }
+
 # --- the quality control is usable: nothing covers it, it has options ---
 if (Test-Path -LiteralPath $logPath) {
     $uiLine = $null

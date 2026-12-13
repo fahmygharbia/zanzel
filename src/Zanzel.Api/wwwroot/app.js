@@ -716,7 +716,7 @@ function revealNewFailure(previous) {
   let failed = null;
   for (const [id, job] of state.jobs) {
     const before = previous.get(id);
-    if (job.status === 'error' && before && before.status !== 'error') failed = job;
+    if (job.status === 'error' && (!before || before.status !== 'error')) failed = job;
   }
   if (!failed) return;
   const node = document.querySelector('.job[data-id="' + failed.id + '"]');
