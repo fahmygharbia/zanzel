@@ -872,7 +872,16 @@ function updateJobNode(node, job) {
 
   if (job.error) {
     parts.error.hidden = false;
-    parts.error.textContent = errorText({ code: job.errorCode, message: job.error });
+    // The summary in his language, then the tool's own words underneath: the summary is faster to
+    // read, and the raw line is what he would paste to search for it.
+    const summary = errorText({ code: job.errorCode, message: job.error });
+    parts.error.textContent = summary;
+    if (job.error && job.error.trim() && job.error.trim() !== summary.trim()) {
+      const raw = el('div', 'job-error-raw');
+      raw.dir = 'auto';
+      raw.textContent = job.error.trim();
+      parts.error.appendChild(raw);
+    }
     // The real reason is worth being able to paste somewhere.
     const copy = el('button', 'btn tiny');
     copy.type = 'button';

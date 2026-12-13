@@ -482,3 +482,4 @@ main {
 .entry-thumb { width: 56px; height: 32px; object-fit: cover; border-radius: 6px; background: #0c1626; flex: 0 0 auto; }
 .entry-thumb.blank { display: inline-block; }
 .entry .dur, .entry .size { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.job-error-raw { margin-top: 4px; font-size: 0.76rem; color: var(--muted); opacity: 0.9; word-break: break-word; }
