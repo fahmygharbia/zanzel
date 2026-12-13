@@ -9,6 +9,14 @@
 
 ![نافذة زانزل](docs/screenshots/app-ar-light.png)
 
+## التنزيل
+
+- **آخر إصدار:** [github.com/fahmygharbia/zanzel/releases/latest](https://github.com/fahmygharbia/zanzel/releases/latest) — فيه وصف النسخة واللي اتغيّر، وفي آخر الصفحة ملف التثبيت.
+- **كل الإصدارات:** [github.com/fahmygharbia/zanzel/releases](https://github.com/fahmygharbia/zanzel/releases)
+- **الملف مباشرة:** [Zanzel-1.0.0-x64.msi](https://github.com/fahmygharbia/zanzel/releases/latest/download/Zanzel-1.0.0-x64.msi) — حوالي 159 ميجابايت، ويندوز 10 أو 11، 64 بت.
+
+مش محتاج تعمل clone ولا تبني حاجة عشان تستخدم زانزل.
+
 ## التثبيت على ويندوز
 
 1. نزّل **`Zanzel-Setup-1.0.0-x64.msi`** واضغط عليه مرتين.

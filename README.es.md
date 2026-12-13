@@ -9,6 +9,14 @@ extensión para Chrome y Edge. No se envía nada a ningún servidor nuestro, por
 
 ![La ventana de Zanzel](docs/screenshots/app-es-light.png)
 
+## Descargar
+
+- **Última versión:** [github.com/fahmygharbia/zanzel/releases/latest](https://github.com/fahmygharbia/zanzel/releases/latest) — qué es esta versión, qué cambia y el instalador al final de la página.
+- **Todas las versiones:** [github.com/fahmygharbia/zanzel/releases](https://github.com/fahmygharbia/zanzel/releases)
+- **El archivo:** [Zanzel-1.0.0-x64.msi](https://github.com/fahmygharbia/zanzel/releases/latest/download/Zanzel-1.0.0-x64.msi) — unos 159 MB, Windows 10 u 11, 64 bits.
+
+No hace falta clonar ni compilar nada para usar Zanzel.
+
 ## Instalar en Windows
 
 1. Descarga **`Zanzel-Setup-1.0.0-x64.msi`** y haz doble clic.

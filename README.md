@@ -11,6 +11,14 @@ Nothing is sent to any server of ours, because there is none.
 
 ![The Zanzel window, dark](docs/screenshots/app-en-dark.png)
 
+## Download
+
+- **Latest release:** [github.com/fahmygharbia/zanzel/releases/latest](https://github.com/fahmygharbia/zanzel/releases/latest) — what this version is, what changed, and the installer at the end of the page.
+- **All versions:** [github.com/fahmygharbia/zanzel/releases](https://github.com/fahmygharbia/zanzel/releases)
+- **The file itself:** [Zanzel-1.0.0-x64.msi](https://github.com/fahmygharbia/zanzel/releases/latest/download/Zanzel-1.0.0-x64.msi) — about 159 MB, Windows 10 or 11, 64-bit.
+
+You do not need to clone anything or build anything to use Zanzel.
+
 ## Install on Windows
 
 1. Download **`Zanzel-Setup-1.0.0-x64.msi`** and double-click it.

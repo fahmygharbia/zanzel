@@ -10,6 +10,14 @@ a pas.
 
 ![La fenêtre de Zanzel](docs/screenshots/app-fr-light.png)
 
+## Télécharger
+
+- **Dernière version :** [github.com/fahmygharbia/zanzel/releases/latest](https://github.com/fahmygharbia/zanzel/releases/latest) — ce qu'est cette version, ce qui change, et l'installateur en bas de page.
+- **Toutes les versions :** [github.com/fahmygharbia/zanzel/releases](https://github.com/fahmygharbia/zanzel/releases)
+- **Le fichier :** [Zanzel-1.0.0-x64.msi](https://github.com/fahmygharbia/zanzel/releases/latest/download/Zanzel-1.0.0-x64.msi) — environ 159 Mo, Windows 10 ou 11, 64 bits.
+
+Pas besoin de cloner ni de compiler quoi que ce soit pour utiliser Zanzel.
+
 ## Installer sous Windows
 
 1. Téléchargez **`Zanzel-Setup-1.0.0-x64.msi`** et double-cliquez dessus.

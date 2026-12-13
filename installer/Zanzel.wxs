@@ -14,6 +14,21 @@
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="Zanzel">
+          <Component Id="c780018632e4fee03bc306a08" Guid="78001863-2E4F-EE03-BC30-6A087E722951">
+            <File Id="f780018632e4fee03bc306a08" Source="../release/payload/docs/screenshots/app-ar-light.png" Name="app-ar-light.png" KeyPath="yes" />
+          </Component>
+          <Component Id="ca652d736e1c9851ef2342b23" Guid="A652D736-E1C9-851E-F234-2B230F53304F">
+            <File Id="fa652d736e1c9851ef2342b23" Source="../release/payload/docs/screenshots/app-en-dark.png" Name="app-en-dark.png" KeyPath="yes" />
+          </Component>
+          <Component Id="c47a8bb21bb8a3378fd31ec7c" Guid="47A8BB21-BB8A-3378-FD31-EC7C5D1645F1">
+            <File Id="f47a8bb21bb8a3378fd31ec7c" Source="../release/payload/docs/screenshots/app-en-light.png" Name="app-en-light.png" KeyPath="yes" />
+          </Component>
+          <Component Id="cdc124b63898d816cd5ba56d7" Guid="DC124B63-898D-816C-D5BA-56D7E0CE5FAF">
+            <File Id="fdc124b63898d816cd5ba56d7" Source="../release/payload/docs/screenshots/app-es-light.png" Name="app-es-light.png" KeyPath="yes" />
+          </Component>
+          <Component Id="cf84612cfaf5cedece6a6f9c5" Guid="F84612CF-AF5C-EDEC-E6A6-F9C591E61639">
+            <File Id="ff84612cfaf5cedece6a6f9c5" Source="../release/payload/docs/screenshots/app-fr-light.png" Name="app-fr-light.png" KeyPath="yes" />
+          </Component>
           <Directory Id="APPDIR" Name="app">
             <Component Id="c20d677be061efe1846421863" Guid="20D677BE-061E-FE18-4642-1863D560945D">
               <File Id="f20d677be061efe1846421863" Source="../release/payload/app/Zanzel.Api.exe" Name="Zanzel.Api.exe" KeyPath="yes" />
@@ -173,9 +188,6 @@
             <Component Id="c51e498ae72286a3a9c5b2584" Guid="51E498AE-7228-6A3A-9C5B-25841EF652AD">
               <File Id="f51e498ae72286a3a9c5b2584" Source="../release/payload/docs/THIRD-PARTY.md" Name="THIRD-PARTY.md" KeyPath="yes" />
             </Component>
-            <Component Id="cd36c655d0b2e666318116d35" Guid="D36C655D-0B2E-6663-1811-6D3594383ED1">
-              <File Id="fd36c655d0b2e666318116d35" Source="../release/payload/docs/screenshot-ar.png" Name="screenshot-ar.png" KeyPath="yes" />
-            </Component>
             <Component Id="c5b8b154295429badcd2afd6d" Guid="5B8B1542-9542-9BAD-CD2A-FD6D49120C2B">
               <File Id="f5b8b154295429badcd2afd6d" Source="../release/payload/docs/signpath-application.md" Name="signpath-application.md" KeyPath="yes" />
             </Component>
@@ -233,7 +245,11 @@
       <ComponentRef Id="cda753f9f6283ee2fe8455cbf" />
       <ComponentRef Id="cbae1b813a09dd9dfeb5be8b5" />
       <ComponentRef Id="c51e498ae72286a3a9c5b2584" />
-      <ComponentRef Id="cd36c655d0b2e666318116d35" />
+      <ComponentRef Id="c780018632e4fee03bc306a08" />
+      <ComponentRef Id="ca652d736e1c9851ef2342b23" />
+      <ComponentRef Id="c47a8bb21bb8a3378fd31ec7c" />
+      <ComponentRef Id="cdc124b63898d816cd5ba56d7" />
+      <ComponentRef Id="cf84612cfaf5cedece6a6f9c5" />
       <ComponentRef Id="c5b8b154295429badcd2afd6d" />
       <ComponentRef Id="c2e973c5a3b8a257bc31776fb" />
       <ComponentRef Id="c4049b21d0c76cd37f2d9d544" />
