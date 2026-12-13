@@ -333,6 +333,21 @@ function currentFormats() {
   return state.mode === 'audio' ? state.info.audioFormats || [] : state.info.formats || [];
 }
 
+// Mirrors FileNameSanitizer in the service: what Windows will actually accept.
+function cleanFileName(name) {
+  if (!name) return '';
+  let out = String(name).trim();
+  out = out.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_');
+  while (out.includes('  ')) out = out.replace(/  /g, ' ');
+  while (out.includes('__')) out = out.replace(/__/g, '_');
+  out = out.replace(/^[\s.]+|[\s.]+$/g, '');
+  if (!out) out = 'download';
+  const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+  if (reserved.test(out)) out = '_' + out;
+  if (out.length > 100) out = out.slice(0, 100).replace(/[\s.]+$/g, '');
+  return out;
+}
+
 function renderResult() {
   const info = state.info;
   const card = $('#result');
@@ -363,6 +378,23 @@ function renderResult() {
 
   // A plain file (image, PDF, zip) has nothing to choose: it is downloaded as it is.
   const isFile = info.kind === 'file';
+
+  // Show the name the file will really be saved as, and say so when it had to change.
+  const wanted = info.title || info.fileName || '';
+  const cleaned = cleanFileName(wanted);
+  const nameField = $('#name-field');
+  if (nameField) {
+    nameField.hidden = false;
+    const input = $('#name-input');
+    if (input) input.value = cleaned;
+    const hint = $('#name-hint');
+    if (hint) {
+      const changed = wanted && cleaned !== String(wanted).trim();
+      hint.hidden = !changed;
+      hint.textContent = changed ? t('name.changed') : '';
+    }
+  }
+
   $('#mode-toggle').hidden = isFile;
   $('#quality-field').hidden = isFile;
   $('#audio-format-field').hidden = isFile || state.mode !== 'audio';
@@ -536,9 +568,12 @@ async function submitJobs() {
   }
 
   const isFile = info.kind === 'file';
+  const nameInput = $('#name-input');
+  const outputName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : null;
   const body = {
     url: info.url,
     kind: isFile ? 'file' : state.mode,
+    outputName,
     contentType: isFile ? info.contentType : null,
     formatId,
     maxHeight,

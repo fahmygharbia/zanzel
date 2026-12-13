@@ -168,5 +168,7 @@
   "url.hint2": "Vídeo, audio, imágenes, PDF, archivos, instaladores, pódcasts: cualquier cosa con enlace.",
   "settings.subtitleNames": "Idioma de subtítulos",
   "job.copy": "Copiar",
-  "job.copied": "Copiado"
+  "job.copied": "Copiado",
+  "label.fileName": "Nombre del archivo",
+  "name.changed": "Algunos caracteres no se pueden usar en un nombre de Windows, así que se sustituyeron."
 }
