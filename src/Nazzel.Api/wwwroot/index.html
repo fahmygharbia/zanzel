@@ -120,6 +120,12 @@
             </div>
 
             <div class="field span-2">
+              <label data-i18n="label.startAt"></label>
+              <input id="start-at" type="datetime-local" />
+              <p class="hint" data-i18n="label.startAtHint"></p>
+            </div>
+
+            <div class="field span-2">
               <label class="checkline">
                 <input type="checkbox" id="compress-toggle" />
                 <span data-i18n="label.compress"></span>
@@ -228,6 +234,24 @@
             <label data-i18n="label.proxy"></label>
             <input id="set-proxy" type="text" spellcheck="false" />
             <p class="hint" data-i18n="label.proxyHint"></p>
+          </div>
+
+          <div class="field">
+            <label data-i18n="settings.speed"></label>
+            <input id="set-speed" type="number" min="0" max="1000000" step="50" />
+          </div>
+
+          <div class="field">
+            <label data-i18n="settings.subtitles"></label>
+            <input id="set-subtitles" type="text" spellcheck="false" placeholder="ar,en" />
+            <p class="hint" data-i18n="settings.subtitlesHint"></p>
+          </div>
+
+          <div class="field span-2">
+            <label class="checkline"><input type="checkbox" id="set-embed-subs" /><span data-i18n="settings.embedSubs"></span></label>
+            <label class="checkline"><input type="checkbox" id="set-organize" /><span data-i18n="settings.organize"></span></label>
+            <label class="checkline"><input type="checkbox" id="set-clipboard" /><span data-i18n="settings.clipboard"></span></label>
+            <label class="checkline"><input type="checkbox" id="set-notify" /><span data-i18n="settings.notifications"></span></label>
           </div>
 
           <div class="field span-2">

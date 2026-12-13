@@ -116,6 +116,7 @@ app.MapGet("/api/health", async () =>
         YtDlpVersion = ytDlpVersion,
         FfmpegVersion = ffmpegVersion,
         MissingTools = tools.MissingTools(),
+        JsRuntime = tools.JsRuntime,
         Platforms = new List<string> { "YouTube", "Vimeo", "Dailymotion", "SoundCloud", "Twitch", "archive.org", "podcasts (RSS)" },
         ActiveJobs = queue.ActiveCount,
         QueuedJobs = queue.QueuedCount,

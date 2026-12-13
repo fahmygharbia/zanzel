@@ -224,6 +224,12 @@ function renderHealth() {
   }
 
   $('#platforms').textContent = (health.platforms || []).join(' · ');
+  if (!health.jsRuntime) {
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = t('settings.javascript');
+    $('#platforms').after(hint);
+  }
   renderToolsInfo();
 }
 
@@ -424,6 +430,14 @@ function updateEstimate() {
   target.textContent = text;
 }
 
+function readStartAt() {
+  const value = $('#start-at') ? $('#start-at').value : '';
+  if (!value) return null;
+  const when = new Date(value);
+  if (isNaN(when.getTime()) || when.getTime() <= Date.now() + 2000) return null;
+  return when.toISOString();
+}
+
 function readSegment() {
   if (!$('#segment-toggle').checked) return null;
   const start = parseTime($('#seg-start').value);
@@ -476,7 +490,8 @@ async function submitJobs() {
     compress: $('#compress-toggle').checked,
     compressQuality: $('#compress-quality').value,
     compressMaxHeight: parseInt($('#compress-height').value, 10) || null,
-    audioFormat: $('#audio-format-select').value
+    audioFormat: $('#audio-format-select').value,
+    startAt: readStartAt()
   };
 
   button.disabled = true;
@@ -496,13 +511,38 @@ async function submitJobs() {
 /* ---------- queue ---------- */
 
 async function refreshJobs() {
+  const previous = state.jobs;
   try {
     const data = await api('/api/jobs');
     state.jobs = new Map((data.jobs || []).map((job) => [job.id, job]));
   } catch {
     return;
   }
+  notifyFinished(previous);
   renderQueue();
+}
+
+/// A desktop notification when something finished, if the user asked for them.
+function notifyFinished(previous) {
+  const settings = state.settings;
+  if (!settings || settings.notifyOnFinish === false) return;
+  if (typeof Notification === 'undefined') return;
+  if (Notification.permission === 'default') { try { Notification.requestPermission(); } catch { } }
+  if (Notification.permission !== 'granted') return;
+
+  for (const [id, job] of state.jobs) {
+    const before = previous && previous.get(id);
+    const wasRunning = before && (before.status === 'running' || before.status === 'queued');
+    const finished = job.status === 'done' || job.status === 'error';
+    if (wasRunning && finished) {
+      try {
+        new Notification(t('app.name'), {
+          body: (job.title || job.fileName || job.url) + ' — ' + t('status.' + job.status),
+          tag: id
+        });
+      } catch { }
+    }
+  }
 }
 
 function jobStatusKey(job) {
@@ -519,7 +559,7 @@ function renderQueue() {
 
   const all = Array.from(state.jobs.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const visible = all.filter((job) => {
-    if (state.filter === 'active') return job.status === 'queued' || job.status === 'running' || job.status === 'paused';
+    if (state.filter === 'active') return job.status === 'queued' || job.status === 'running' || job.status === 'paused' || job.status === 'scheduled';
     if (state.filter === 'done') return job.status === 'done' || job.status === 'error' || job.status === 'canceled';
     return true;
   });
@@ -676,6 +716,12 @@ function renderSettings() {
   $('#set-precise').checked = !!settings.preciseCut;
   $('#set-ytdlp').value = settings.ytdlpPath || '';
   $('#set-ffmpeg').value = settings.ffmpegPath || '';
+  $('#set-speed').value = settings.speedLimitKbps || 0;
+  $('#set-subtitles').value = settings.subtitleLanguage || '';
+  $('#set-embed-subs').checked = settings.embedSubtitles !== false;
+  $('#set-organize').checked = settings.organizeFolders !== false;
+  $('#set-clipboard').checked = !!settings.watchClipboard;
+  $('#set-notify').checked = settings.notifyOnFinish !== false;
 }
 
 async function saveSettings() {
@@ -692,6 +738,12 @@ async function saveSettings() {
     preciseCut: $('#set-precise').checked,
     ytdlpPath: $('#set-ytdlp').value.trim(),
     ffmpegPath: $('#set-ffmpeg').value.trim(),
+    speedLimitKbps: parseInt($('#set-speed').value, 10) || 0,
+    subtitleLanguage: $('#set-subtitles').value.trim(),
+    embedSubtitles: $('#set-embed-subs').checked,
+    organizeFolders: $('#set-organize').checked,
+    watchClipboard: $('#set-clipboard').checked,
+    notifyOnFinish: $('#set-notify').checked,
     language: state.lang
   };
 
@@ -712,6 +764,8 @@ async function saveSettings() {
 function showView(name) {
   $$('.view').forEach((view) => { view.hidden = view.id !== 'view-' + name; });
   $$('.tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.view === name));
+  // A hash keeps the current screen in the address bar, so it can be linked to.
+  if (history.replaceState) history.replaceState(null, '', '#' + name);
 }
 
 /* ---------- wiring ---------- */
@@ -806,6 +860,21 @@ function bindEvents() {
   $$('.tab').forEach((tab) => tab.addEventListener('click', () => showView(tab.dataset.view)));
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshJobs(); });
+
+  // Clipboard watching: when the window comes back into focus, offer a link that is
+  // sitting on the clipboard. Browsers only allow this after a gesture, so it is best effort.
+  window.addEventListener('focus', async () => {
+    const settings = state.settings;
+    if (!settings || !settings.watchClipboard) return;
+    if ($('#url-input').value.trim()) return;
+    try {
+      const text = (await navigator.clipboard.readText() || '').trim();
+      if (/^https?:\/\/\S+$/i.test(text)) {
+        $('#url-input').value = text;
+        toast(t('url.paste'));
+      }
+    } catch { }
+  });
 }
 
 async function init() {
@@ -816,6 +885,9 @@ async function init() {
   bindEvents();
   await refreshJobs();
   startPolling();
+
+  const hash = (location.hash || '').replace('#', '');
+  if (hash && document.getElementById('view-' + hash)) showView(hash);
 
   const params = new URLSearchParams(location.search);
   const url = params.get('url');
