@@ -63,6 +63,9 @@
               <Component Id="ce0c695de67f5f3df8f9d4855" Guid="E0C695DE-67F5-F3DF-8F9D-48559EC6B3BD">
                 <File Id="fe0c695de67f5f3df8f9d4855" Source="../release/payload/app/bin/avcodec-63.dll" Name="avcodec-63.dll" KeyPath="yes" />
               </Component>
+              <Component Id="c215b175da69c3c3165882b6e" Guid="215B175D-A69C-3C31-6588-2B6E73D68850">
+                <File Id="f215b175da69c3c3165882b6e" Source="../release/payload/app/bin/avdevice-63.dll" Name="avdevice-63.dll" KeyPath="yes" />
+              </Component>
               <Component Id="ce16cf3c8df8d085834ff29e3" Guid="E16CF3C8-DF8D-0858-34FF-29E30B8E9271">
                 <File Id="fe16cf3c8df8d085834ff29e3" Source="../release/payload/app/bin/avfilter-12.dll" Name="avfilter-12.dll" KeyPath="yes" />
               </Component>
@@ -146,6 +149,9 @@
             <Component Id="c2431b8e04ac20757cd059cc8" Guid="2431B8E0-4AC2-0757-CD05-9CC8FB0AC1B4">
               <File Id="f2431b8e04ac20757cd059cc8" Source="../release/payload/docs/LICENSE" Name="LICENSE" KeyPath="yes" />
             </Component>
+            <Component Id="cc2379f8b339154427c11bc49" Guid="C2379F8B-3391-5442-7C11-BC4904A1EF23">
+              <File Id="fc2379f8b339154427c11bc49" Source="../release/payload/docs/PRIVACY.md" Name="PRIVACY.md" KeyPath="yes" />
+            </Component>
             <Component Id="cda753f9f6283ee2fe8455cbf" Guid="DA753F9F-6283-EE2F-E845-5CBFA1AE9B64">
               <File Id="fda753f9f6283ee2fe8455cbf" Source="../release/payload/docs/README.md" Name="README.md" KeyPath="yes" />
             </Component>
@@ -160,6 +166,9 @@
             </Component>
             <Component Id="cd36c655d0b2e666318116d35" Guid="D36C655D-0B2E-6663-1811-6D3594383ED1">
               <File Id="fd36c655d0b2e666318116d35" Source="../release/payload/docs/screenshot-ar.png" Name="screenshot-ar.png" KeyPath="yes" />
+            </Component>
+            <Component Id="c5b8b154295429badcd2afd6d" Guid="5B8B1542-9542-9BAD-CD2A-FD6D49120C2B">
+              <File Id="f5b8b154295429badcd2afd6d" Source="../release/payload/docs/signpath-application.md" Name="signpath-application.md" KeyPath="yes" />
             </Component>
           </Directory>
         </Directory>
@@ -186,6 +195,7 @@
       <ComponentRef Id="c8158020192a5512e5c3e672e" />
       <ComponentRef Id="cf38bc7ae8d66ea0354e2ad50" />
       <ComponentRef Id="ce0c695de67f5f3df8f9d4855" />
+      <ComponentRef Id="c215b175da69c3c3165882b6e" />
       <ComponentRef Id="ce16cf3c8df8d085834ff29e3" />
       <ComponentRef Id="c73d67c78e55b29470d287377" />
       <ComponentRef Id="c419a198c90cd71388aa91282" />
@@ -206,11 +216,13 @@
       <ComponentRef Id="c5924138c8cc86f7424cba09c" />
       <ComponentRef Id="ce171a2798ce96d14794f9cce" />
       <ComponentRef Id="c2431b8e04ac20757cd059cc8" />
+      <ComponentRef Id="cc2379f8b339154427c11bc49" />
       <ComponentRef Id="cda753f9f6283ee2fe8455cbf" />
       <ComponentRef Id="cbae1b813a09dd9dfeb5be8b5" />
       <ComponentRef Id="c51e498ae72286a3a9c5b2584" />
       <ComponentRef Id="ca01e9c54fbffe77e1e1571c4" />
       <ComponentRef Id="cd36c655d0b2e666318116d35" />
+      <ComponentRef Id="c5b8b154295429badcd2afd6d" />
       <ComponentRef Id="c2e973c5a3b8a257bc31776fb" />
       <ComponentRef Id="c4049b21d0c76cd37f2d9d544" />
       <ComponentRef Id="cb98fa813e681c3ded16f43e7" />

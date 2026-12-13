@@ -79,6 +79,29 @@ public sealed class FfmpegService
         _ => "128k"
     };
 
+    private string? _videoEncoder;
+
+    /// <summary>
+    /// The video encoder this ffmpeg actually carries. The GPL build has libx264; an LGPL
+    /// build does not, so VP9 (BSD, present in both) stands in and the file becomes .webm.
+    /// Probed once per process; ZANZEL_VIDEO_ENCODER forces a choice for testing.
+    /// </summary>
+    public async Task<string> VideoEncoderAsync(CancellationToken ct)
+    {
+        var forced = Environment.GetEnvironmentVariable("ZANZEL_VIDEO_ENCODER");
+        if (!string.IsNullOrWhiteSpace(forced)) return forced.Trim();
+
+        if (_videoEncoder is not null) return _videoEncoder;
+
+        var result = await ProcessRunner.RunAsync(_tools.Ffmpeg!, new[] { "-hide_banner", "-encoders" },
+            null, null, null, ct);
+        var listing = result.StdOut + "\n" + result.StdErr;
+        _videoEncoder = listing.Contains("libx264", StringComparison.Ordinal) ? "libx264"
+            : listing.Contains("libvpx-vp9", StringComparison.Ordinal) ? "libvpx-vp9"
+            : "mpeg4";
+        return _videoEncoder;
+    }
+
     /// <summary>
     /// Re-encodes the file so it really gets smaller. Never a stream copy.
     /// Replaces the original unless the caller asked to keep it.
@@ -97,7 +120,8 @@ public sealed class FfmpegService
         var dir = Path.GetDirectoryName(inputPath) ?? settings.ProjectFolder;
         var ext = Path.GetExtension(inputPath);
         var baseName = Path.GetFileNameWithoutExtension(inputPath);
-        var tempPath = Path.Combine(dir, $".zanzel-tmp-{job.Id}{ext}");
+        var outputExt = ext;
+        var tempPath = Path.Combine(dir, $".zanzel-tmp-{job.Id}{outputExt}");
 
         var probe = await ProbeAsync(inputPath, ct);
         var duration = probe?.DurationSeconds;
@@ -113,13 +137,33 @@ public sealed class FfmpegService
         else
         {
             var crf = CrfFor(job.CompressQuality);
-            args.AddRange(new[] { "-c:v", "libx264", "-crf", crf.ToString(CultureInfo.InvariantCulture), "-preset", "veryfast", "-pix_fmt", "yuv420p" });
+            var encoder = await VideoEncoderAsync(ct);
+            var webm = false;
+            if (encoder == "libvpx-vp9")
+            {
+                // No H.264 encoder in this build (LGPL): VP9 is BSD-licensed and ships in both.
+                outputExt = ".webm";
+                webm = true;
+                tempPath = Path.Combine(dir, $".zanzel-tmp-{job.Id}{outputExt}");
+                args.AddRange(new[] { "-c:v", "libvpx-vp9", "-crf", crf.ToString(CultureInfo.InvariantCulture),
+                    "-b:v", "0", "-row-mt", "1", "-cpu-used", "4", "-pix_fmt", "yuv420p" });
+            }
+            else if (encoder == "mpeg4")
+            {
+                args.AddRange(new[] { "-c:v", "mpeg4", "-q:v", "4", "-pix_fmt", "yuv420p" });
+            }
+            else
+            {
+                args.AddRange(new[] { "-c:v", "libx264", "-crf", crf.ToString(CultureInfo.InvariantCulture),
+                    "-preset", "veryfast", "-pix_fmt", "yuv420p" });
+            }
             if (job.CompressMaxHeight is > 0)
             {
                 var h = job.CompressMaxHeight.Value;
                 args.AddRange(new[] { "-vf", $"scale=-2:min({h}\\,ih)" });
             }
-            args.AddRange(new[] { "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart" });
+            if (webm) args.AddRange(new[] { "-c:a", "libopus", "-b:a", "128k", "-f", "webm" });
+            else args.AddRange(new[] { "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart" });
         }
 
         args.AddRange(new[] { "-progress", "pipe:1", "-nostats", tempPath });
@@ -146,16 +190,19 @@ public sealed class FfmpegService
 
         if (settings.KeepOriginalAfterCompress)
         {
-            var target = UniquePath(Path.Combine(dir, baseName + "_compressed" + ext));
+            var target = UniquePath(Path.Combine(dir, baseName + "_compressed" + outputExt));
             File.Move(tempPath, target);
             log?.Invoke($"compress: {YtDlpService.FormatBytes(before)} -> {YtDlpService.FormatBytes(after)} (kept original)");
             return target;
         }
 
+        var finalPath = string.Equals(outputExt, ext, StringComparison.OrdinalIgnoreCase)
+            ? inputPath
+            : UniquePath(Path.ChangeExtension(inputPath, outputExt));
         File.Delete(inputPath);
-        File.Move(tempPath, inputPath);
+        File.Move(tempPath, finalPath);
         log?.Invoke($"compress: {YtDlpService.FormatBytes(before)} -> {YtDlpService.FormatBytes(after)}");
-        return inputPath;
+        return finalPath;
     }
 
     /// <summary>Fallback cut for when yt-dlp cannot download a section directly.</summary>
@@ -196,7 +243,14 @@ public sealed class FfmpegService
             if (targetExt is ".mp3") args.AddRange(new[] { "-vn", "-c:a", "libmp3lame", "-q:a", "2" });
             else if (targetExt is ".m4a" or ".aac") args.AddRange(new[] { "-vn", "-c:a", "aac", "-b:a", "192k" });
             else if (targetExt is ".opus" or ".webm") args.AddRange(new[] { "-vn", "-c:a", "libopus", "-b:a", "160k" });
-            else args.AddRange(new[] { "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k" });
+            else
+            {
+                var encoder = await VideoEncoderAsync(ct);
+                if (encoder == "libx264")
+                    args.AddRange(new[] { "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k" });
+                else
+                    args.AddRange(new[] { "-c:v", "mpeg4", "-q:v", "4", "-c:a", "aac", "-b:a", "160k" });
+            }
         }
         else args.AddRange(new[] { "-c", "copy" });
         args.AddRange(new[] { "-progress", "pipe:1", "-nostats", writePath });
