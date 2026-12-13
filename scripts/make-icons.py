@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generates the Zanzel icons (PNG + Windows .ico) with no external libraries.
+"""Draws the Zanzel mark: an amber funnel on a deep indigo tile.
 
-Run from the repo root:  python3 scripts/make-icons.py
-Outputs: extension/icons/*.png, src/Zanzel.Tray/app.ico, src/Zanzel.Api/wwwroot/icon-32.png
+A funnel says "everything goes in, sorted by type" and it stays readable at 16 px,
+unlike a letter or a generic download arrow. No external libraries.
+
+Run from the repo root: python3 scripts/make-icons.py
 """
 import math
 import os
@@ -11,79 +13,83 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-BG_TOP = (34, 211, 238)      # cyan
-BG_BOTTOM = (8, 120, 145)    # deep teal
-INK = (4, 34, 42)            # near-black teal
-SS = 4                       # supersampling factor
+BG_TOP = (23, 31, 52)
+BG_BOTTOM = (9, 14, 26)
+FUNNEL_TOP = (255, 191, 92)
+FUNNEL_BOTTOM = (240, 140, 20)
+DOT = (248, 250, 252)
+RIM = (255, 214, 138)
+SS = 4
+
+ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+PNG_SIZES = [16, 32, 48, 128]
+
+# Funnel outline in fractions of the canvas.
+BODY = [
+    (0.205, 0.300), (0.795, 0.300),      # mouth
+    (0.552, 0.610), (0.552, 0.780),      # right side down to the stem
+    (0.448, 0.780), (0.448, 0.610),      # stem and left side
+]
+RIM_BAR = (0.170, 0.240, 0.830, 0.310)   # x0, y0, x1, y1 of the mouth bar
+DOT_CENTER = (0.500, 0.150)
+DOT_RADIUS = 0.062
 
 
-def rounded_rect_alpha(x, y, w, h, r):
-    """Coverage of a rounded rectangle for a point, 0..1 (crisp inside test)."""
+def inside_polygon(px, py, polygon):
+    inside = False
+    n = len(polygon)
+    for i in range(n):
+        x1, y1 = polygon[i]
+        x2, y2 = polygon[(i + 1) % n]
+        if (y1 > py) != (y2 > py):
+            x_cross = (x2 - x1) * (py - y1) / (y2 - y1) + x1
+            if px < x_cross:
+                inside = not inside
+    return inside
+
+
+def rounded_rect(x, y, w, h, r):
     cx = min(max(x, r), w - r)
     cy = min(max(y, r), h - r)
-    dx = x - cx
-    dy = y - cy
-    return 1.0 if dx * dx + dy * dy <= r * r else 0.0
-
-
-def segment_distance(px, py, ax, ay, bx, by):
-    vx, vy = bx - ax, by - ay
-    wx, wy = px - ax, py - ay
-    length2 = vx * vx + vy * vy
-    t = 0.0 if length2 == 0 else max(0.0, min(1.0, (wx * vx + wy * vy) / length2))
-    dx, dy = px - (ax + t * vx), py - (ay + t * vy)
-    return math.hypot(dx, dy)
+    dx, dy = x - cx, y - cy
+    return dx * dx + dy * dy <= r * r
 
 
 def render(size):
     w = h = size * SS
     pixels = bytearray(w * h * 4)
-    radius = 0.24 * w
+    radius = 0.22 * w
 
-    # Arrow geometry, in fractions of the canvas.
-    stem_top = 0.26 * h
-    stem_bottom = 0.50 * h
-    stem_half = 0.062 * w
-    chevron = [(0.31 * w, 0.455 * h), (0.5 * w, 0.655 * h), (0.69 * w, 0.455 * h)]
-    line_half = 0.062 * w
-    shelf_y = 0.795 * h
-    shelf_from, shelf_to = 0.29 * w, 0.71 * w
+    body = [(x * w, y * h) for x, y in BODY]
+    rim = (RIM_BAR[0] * w, RIM_BAR[1] * h, RIM_BAR[2] * w, RIM_BAR[3] * h)
+    dot_cx, dot_cy = DOT_CENTER[0] * w, DOT_CENTER[1] * h
+    dot_r = DOT_RADIUS * w
 
     for y in range(h):
         blend = y / max(1, h - 1)
-        base = (
-            int(BG_TOP[0] + (BG_BOTTOM[0] - BG_TOP[0]) * blend),
-            int(BG_TOP[1] + (BG_BOTTOM[1] - BG_TOP[1]) * blend),
-            int(BG_TOP[2] + (BG_BOTTOM[2] - BG_TOP[2]) * blend),
-        )
+        base = tuple(int(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * blend) for i in range(3))
         for x in range(w):
-            alpha = rounded_rect_alpha(x + 0.5, y + 0.5, w, h, radius)
-            if alpha <= 0:
+            px, py = x + 0.5, y + 0.5
+            if not rounded_rect(px, py, w, h, radius):
                 continue
 
-            ink = 0.0
-            # Stem of the arrow.
-            if abs(x + 0.5 - w / 2) <= stem_half and stem_top <= y + 0.5 <= stem_bottom:
-                ink = 1.0
-            # Chevron head.
-            for i in range(len(chevron) - 1):
-                ax, ay = chevron[i]
-                bx, by = chevron[i + 1]
-                if segment_distance(x + 0.5, y + 0.5, ax, ay, bx, by) <= line_half:
-                    ink = 1.0
-            # Shelf line under the arrow.
-            if abs(y + 0.5 - shelf_y) <= line_half * 0.62 and shelf_from <= x + 0.5 <= shelf_to:
-                ink = 1.0
-
-            r = int(base[0] + (INK[0] - base[0]) * ink)
-            g = int(base[1] + (INK[1] - base[1]) * ink)
-            b = int(base[2] + (INK[2] - base[2]) * ink)
+            colour = base
+            # The funnel itself, shaded from top to bottom.
+            if inside_polygon(px, py, body):
+                shade = min(1.0, max(0.0, (py / h - 0.28) / 0.52))
+                colour = tuple(int(FUNNEL_TOP[i] + (FUNNEL_BOTTOM[i] - FUNNEL_TOP[i]) * shade) for i in range(3))
+            # A brighter lip at the mouth keeps the shape readable when it is tiny.
+            if rim[0] <= px <= rim[2] and rim[1] <= py <= rim[3]:
+                colour = RIM
+            # The item dropping in.
+            if (px - dot_cx) ** 2 + (py - dot_cy) ** 2 <= dot_r * dot_r:
+                colour = DOT
 
             index = (y * w + x) * 4
-            pixels[index] = r
-            pixels[index + 1] = g
-            pixels[index + 2] = b
-            pixels[index + 3] = int(255 * alpha)
+            pixels[index] = colour[0]
+            pixels[index + 1] = colour[1]
+            pixels[index + 2] = colour[2]
+            pixels[index + 3] = 255
 
     return downsample(pixels, w, h, SS)
 
@@ -106,12 +112,11 @@ def downsample(pixels, w, h, factor):
                     a += alpha
             out_index = (y * out_w + x) * 4
             if a == 0:
-                out[out_index:out_index + 4] = b"\x00\x00\x00\x00"
-            else:
-                out[out_index] = min(255, r // a)
-                out[out_index + 1] = min(255, g // a)
-                out[out_index + 2] = min(255, b // a)
-                out[out_index + 3] = min(255, a // area)
+                continue
+            out[out_index] = min(255, r // a)
+            out[out_index + 1] = min(255, g // a)
+            out[out_index + 2] = min(255, b // a)
+            out[out_index + 3] = min(255, a // area)
     return out_w, out_h, bytes(out)
 
 
@@ -132,7 +137,7 @@ def png_bytes(width, height, rgba):
 
 
 def ico_bytes(images):
-    """images: list of (size, png bytes). PNG-compressed entries, Vista and later."""
+    """PNG-compressed entries: every Windows version from Vista on reads these."""
     count = len(images)
     header = struct.pack("<HHH", 0, 1, count)
     entries = b""
@@ -147,31 +152,32 @@ def ico_bytes(images):
 
 
 def main():
-    sizes = [16, 24, 32, 48, 64, 128, 256, 512]
     rendered = {}
-    for size in sizes:
+    for size in sorted(set(ICO_SIZES + PNG_SIZES)):
         w, h, data = render(size)
         rendered[size] = png_bytes(w, h, data)
 
     icon_dir = os.path.join(ROOT, "extension", "icons")
     os.makedirs(icon_dir, exist_ok=True)
-    for size in (16, 32, 48, 128):
-        with open(os.path.join(icon_dir, f"{size}.png"), "wb") as handle:
-            handle.write(rendered[size])
+    for size in PNG_SIZES:
+        open(os.path.join(icon_dir, f"{size}.png"), "wb").write(rendered[size])
 
     wwwroot = os.path.join(ROOT, "src", "Zanzel.Api", "wwwroot")
     os.makedirs(wwwroot, exist_ok=True)
-    with open(os.path.join(wwwroot, "icon-32.png"), "wb") as handle:
-        handle.write(rendered[32])
-    with open(os.path.join(wwwroot, "icon-128.png"), "wb") as handle:
-        handle.write(rendered[128])
+    open(os.path.join(wwwroot, "icon-32.png"), "wb").write(rendered[32])
+    open(os.path.join(wwwroot, "icon-128.png"), "wb").write(rendered[128])
 
-    tray = os.path.join(ROOT, "src", "Zanzel.Tray")
-    os.makedirs(tray, exist_ok=True)
-    with open(os.path.join(tray, "app.ico"), "wb") as handle:
-        handle.write(ico_bytes([(s, rendered[s]) for s in (16, 24, 32, 48, 64, 128, 256)]))
+    ico = ico_bytes([(size, rendered[size]) for size in ICO_SIZES])
 
-    print("icons written:", ", ".join(f"{s}px" for s in sizes))
+    api_dir = os.path.join(ROOT, "src", "Zanzel.Api")
+    open(os.path.join(api_dir, "app.ico"), "wb").write(ico)
+
+    tray_dir = os.path.join(ROOT, "src", "Zanzel.Tray")
+    os.makedirs(tray_dir, exist_ok=True)
+    open(os.path.join(tray_dir, "app.ico"), "wb").write(ico)
+
+    print("icon.ico sizes:", ", ".join(str(s) for s in ICO_SIZES))
+    print("png sizes:", ", ".join(str(s) for s in PNG_SIZES))
 
 
 if __name__ == "__main__":

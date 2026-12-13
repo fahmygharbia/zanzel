@@ -1,33 +1,46 @@
 #!/usr/bin/env bash
+# Builds the download package and the source zip.
+#
+# Package layout (nothing loose at the top level except the two obvious actions):
+#   Zanzel-win-x64/
+#     Install Zanzel.bat      -> desktop + start menu shortcut, then starts the app
+#     Start Zanzel.bat        -> just runs the app
+#     app/                    -> Zanzel.Api.exe (self-contained, trimmed) + wwwroot
+#     extension/              -> the Chrome/Edge extension
+#     docs/                   -> README, TESTED, LICENSE, screenshot, install-shortcut.ps1
 set -e
-cd /home/sandbox/projects/Zanzel
-export DOTNET_ROOT=$HOME/.dotnet
-export PATH=$HOME/.dotnet:$PATH
+cd "$(dirname "$0")/.."
+ROOT=$(pwd)
+OUT="$ROOT/release"
+STAGE="$ROOT/.stage/Zanzel-win-x64"
 
-rm -rf release .stage
-mkdir -p release .stage/Zanzel-win-x64/api
+rm -rf "$OUT" "$ROOT/.stage"
+mkdir -p "$OUT" "$STAGE/app" "$STAGE/docs"
 
-echo "== trimmed api (win-x64) =="
+echo "icons"
+python3 scripts/make-icons.py
+
+echo "publishing the service (win-x64, self-contained, single file, trimmed)"
 dotnet publish src/Zanzel.Api -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=true \
-  -o .stage/Zanzel-win-x64/api -v q --nologo 2>&1 | grep -E "error" | head -5 || true
+  -o "$STAGE/app" -v q --nologo 2>&1 | grep -E " error " | head -5 || true
 
-echo "== trimmed tray (win-x64) =="
-dotnet publish src/Zanzel.Tray -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=true \
-  -o .stage/Zanzel-win-x64 -v q --nologo 2>&1 | grep -E "error" | head -5 || true
+rm -f "$STAGE/app"/*.pdb "$STAGE/app/web.config" "$STAGE/app/Zanzel.Api.staticwebassets.endpoints.json"
 
-rm -f .stage/Zanzel-win-x64/*.pdb .stage/Zanzel-win-x64/api/*.pdb \
-      .stage/Zanzel-win-x64/api/web.config \
-      .stage/Zanzel-win-x64/api/Zanzel.Api.staticwebassets.endpoints.json
+cp "Install Zanzel.bat" "Start Zanzel.bat" "$STAGE/"
+cp -r extension "$STAGE/extension"
+cp README.md TESTED.md LICENSE scripts/install-shortcut.ps1 "$STAGE/docs/"
+cp docs/screenshot-ar.png "$STAGE/docs/" 2>/dev/null || true
 
-cp -r extension .stage/Zanzel-win-x64/extension
-cp start-zanzel.bat README.md TESTED.md LICENSE .stage/Zanzel-win-x64/
+(cd "$ROOT/.stage" && zip -qr9 "$OUT/Zanzel-win-x64.zip" Zanzel-win-x64)
 
-ls -la .stage/Zanzel-win-x64 .stage/Zanzel-win-x64/api
-du -sh .stage/Zanzel-win-x64
+git archive --format=zip -o "$OUT/Zanzel-source.zip" HEAD 2>/dev/null || true
 
-(cd .stage && zip -qr9 ../release/Zanzel-win-x64.zip Zanzel-win-x64)
-git archive --format=zip -o release/Zanzel-source.zip HEAD
-ls -l release
+echo
+echo "package:"
+unzip -l "$OUT/Zanzel-win-x64.zip" | sed -n '4,40p'
+echo
+ls -l "$OUT"
+du -sh "$STAGE"
+rm -rf "$ROOT/.stage"
