@@ -6,10 +6,10 @@ const msg = (key, fallback) => {
 const $ = (id) => document.getElementById(id);
 
 document.documentElement.lang = chrome.i18n.getUILanguage().slice(0, 2);
-$('name').textContent = msg('appName', 'Nazzel');
+$('name').textContent = msg('appName', 'Zanzel');
 $('desc').textContent = msg('appDesc', '');
 $('note').textContent = msg('note', '');
-$('open').textContent = msg('openApp', 'Open Nazzel');
+$('open').textContent = msg('openApp', 'Open Zanzel');
 $('save').textContent = msg('save', 'OK');
 $('version').textContent = 'v' + chrome.runtime.getManifest().version;
 
@@ -29,11 +29,11 @@ async function checkService() {
     if (!response.ok) throw new Error('bad');
     const health = await response.json();
     dot.classList.add('ok');
-    text.textContent = msg('statusRunning', 'Nazzel is running') + (health.version ? ' · ' + health.version : '');
+    text.textContent = msg('statusRunning', 'Zanzel is running') + (health.version ? ' · ' + health.version : '');
     text.title = health.downloadFolder || '';
   } catch {
     dot.classList.remove('ok');
-    text.textContent = msg('statusStopped', 'Nazzel is not running');
+    text.textContent = msg('statusStopped', 'Zanzel is not running');
     text.title = msg('statusStoppedHint', '');
   }
 }

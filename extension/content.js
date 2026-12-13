@@ -1,9 +1,9 @@
-/* Nazzel content script: a download button on any page with video or audio,
- * and a small panel that talks to the local Nazzel service. */
+/* Zanzel content script: a download button on any page with video or audio,
+ * and a small panel that talks to the local Zanzel service. */
 
 (() => {
-  if (window.__nazzelLoaded) return;
-  window.__nazzelLoaded = true;
+  if (window.__zanzelLoaded) return;
+  window.__zanzelLoaded = true;
 
   const SITE_HINTS = [
     /youtube\.com|youtu\.be/i,
@@ -70,7 +70,7 @@
     });
   }
 
-  const api = (path, options) => send({ type: 'nazzel:api', path, options });
+  const api = (path, options) => send({ type: 'zanzel:api', path, options });
 
   function t(key, fallback) {
     const value = state.strings[key];
@@ -80,7 +80,7 @@
 
   function errorText(error) {
     if (error && error.code && state.strings['err.' + error.code]) return state.strings['err.' + error.code];
-    if (error && error.code === 'service_down') return t('err.service_down', 'The Nazzel app is not running.');
+    if (error && error.code === 'service_down') return t('err.service_down', 'The Zanzel app is not running.');
     return (error && error.message) || t('err.generic', 'Something went wrong.');
   }
 
@@ -261,7 +261,7 @@
         badge.type = 'button';
         badge.innerHTML = DOWNLOAD_ICON;
         const text = document.createElement('span');
-        text.textContent = t('app.name', 'Nazzel');
+        text.textContent = t('app.name', 'Zanzel');
         badge.appendChild(text);
         badge.addEventListener('click', (event) => {
           event.preventDefault();
@@ -284,7 +284,7 @@
     if (host) return;
     host = document.createElement('div');
     host.style.cssText = 'all: initial; position: fixed; z-index: 2147483000;';
-    host.setAttribute('data-nazzel', '1');
+    host.setAttribute('data-zanzel', '1');
     shadow = host.attachShadow({ mode: 'open' });
 
     const style = document.createElement('style');
@@ -296,7 +296,7 @@
     button.type = 'button';
     button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>';
     const label = document.createElement('span');
-    label.textContent = t('app.name', 'Nazzel');
+    label.textContent = t('app.name', 'Zanzel');
     button.appendChild(label);
     button.addEventListener('click', () => togglePanel(true));
     shadow.appendChild(button);
@@ -317,7 +317,7 @@
     const head = document.createElement('div');
     head.className = 'nz-head';
     const title = document.createElement('b');
-    title.textContent = t('app.name', 'Nazzel');
+    title.textContent = t('app.name', 'Zanzel');
     const close = document.createElement('button');
     close.className = 'nz-close';
     close.type = 'button';
@@ -399,13 +399,13 @@
       const dir = state.strings['__meta.dir'] || 'rtl';
       if (panel) panel.dir = dir;
       const label = button && button.querySelector('span');
-      if (label) label.textContent = t('app.name', 'Nazzel');
+      if (label) label.textContent = t('app.name', 'Zanzel');
       if (panel) renderPanel();
     } catch (error) {
       state.serviceOk = false;
       if (parts.status) {
         parts.status.className = 'nz-status err';
-        parts.status.textContent = t('err.service_down', 'The Nazzel app is not running.');
+        parts.status.textContent = t('err.service_down', 'The Zanzel app is not running.');
       }
     }
   }
@@ -679,8 +679,8 @@
     const openApp = document.createElement('button');
     openApp.className = 'nz-link';
     openApp.type = 'button';
-    openApp.textContent = t('btn.openApp', 'Open Nazzel');
-    openApp.addEventListener('click', () => send({ type: 'nazzel:openApp' }));
+    openApp.textContent = t('btn.openApp', 'Open Zanzel');
+    openApp.addEventListener('click', () => send({ type: 'zanzel:openApp' }));
 
     actions.appendChild(download);
     actions.appendChild(openApp);

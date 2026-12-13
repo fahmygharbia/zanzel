@@ -1,8 +1,9 @@
-# نزّل · Nazzel
+# Zanzel
 
 برنامج تنزيل محلي يشبه Internet Download Manager: زر يظهر على أي صفحة فيها فيديو أو صوت،
-وبرنامج على جهازك ينزّل الفيديو أو الصوت، قائمة تشغيل كاملة أو عناصر مختارة منها، مقطعًا
-محددًا من الفيديو أو الصوت، بأي جودة متاحة، مع ضغط الملف بعد التنزيل.
+وبرنامج على جهازك ينزّل **أي شيء له رابط**: فيديو، صوت، صور، مستندات، ملفات مضغوطة، برامج.
+قائمة تشغيل كاملة أو عناصر مختارة منها، مقطعًا محددًا من الفيديو أو الصوت، بأي جودة متاحة،
+مع ضغط الملف بعد التنزيل.
 
 يعمل بالكامل على جهازك: الخدمة تستمع على `127.0.0.1` فقط، ولا يُرسل شيء إلى أي سيرفر.
 
@@ -33,18 +34,18 @@ winget install Gyan.FFmpeg
 [github.com/yt-dlp/yt-dlp/releases](https://github.com/yt-dlp/yt-dlp/releases/latest)
 و `ffmpeg.exe` و `ffprobe.exe` من
 [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/)، وضعها كلها في مجلد اسمه
-`bin` بجوار `Nazzel.exe`. البرنامج يبحث في هذا المجلد أولًا.
+`bin` بجوار `Zanzel.exe`. البرنامج يبحث في هذا المجلد أولًا.
 
 ---
 
 ## التشغيل
 
-1. فك ضغط الحزمة في أي مكان، مثل `C:\Nazzel`.
-2. شغّل **`start-nazzel.bat`**.
+1. فك ضغط الحزمة في أي مكان، مثل `C:\Zanzel`.
+2. شغّل **`start-zanzel.bat`**.
 3. سيفتح المتصفح على `http://127.0.0.1:8731` وستظهر أيقونة نزّل في شريط المهام بجوار الساعة.
 4. ألصق رابطًا واضغط **فحص**، اختر ما تريد، ثم **أضف إلى التنزيلات**.
 
-الملفات تنزل افتراضيًا في `%USERPROFILE%\Downloads\Nazzel`، ويمكن تغيير المجلد من الإعدادات.
+الملفات تنزل افتراضيًا في `%USERPROFILE%\Downloads\Zanzel`، ويمكن تغيير المجلد من الإعدادات.
 
 ### إضافة المتصفح (Chrome أو Edge)
 
@@ -71,6 +72,11 @@ winget install Gyan.FFmpeg
 - **قوائم البودكاست**: الصق رابط RSS أو رابط صفحة البودكاست، واختر الحلقات التي تريدها.
 - **طابور تنزيلات**: تقدم لكل عنصر، إلغاء، إعادة محاولة، فتح المجلد. فشل عنصر لا يوقف الباقي.
 - **أسماء ملفات آمنة على Windows**، وحفظ للسجل بعد إغلاق البرنامج.
+- **أي نوع ملف**: صورة، PDF، مستند، أرشيف، برنامج — البرنامج يكتشف النوع من الرابط أو من
+  نوع المحتوى وينزّله، ويرتّبه في مجلد النوع.
+- **تصنيفات**: الكل، فيديو، صوت، صور، مستندات، برامج — مع فلتر لكل نوع، ومجلد لكل نوع
+  (قابل للتغيير)، ومجلد رئيسي فيه مجلد فرعي لكل نوع.
+- **المظهر يتبع النظام** (داكن/فاتح) مع اختيار يدوي، والتواريخ والأوقات بلغة الجهاز.
 - **أربع لغات**: العربية، English، Español، Français. والبرنامج يتبع لغة النظام أو اختيارك.
 - **إيقاف مؤقت واستكمال**: أوقف التنزيل، اقفل الجهاز، وبعد ما تفتح البرنامج تاني اضغط استكمال
   يكمل من نفس النقطة. الملفات المؤقتة تبقى مكانها.
@@ -99,13 +105,13 @@ winget install Gyan.FFmpeg
 
 | النسخة | الحجم | ما تحتاجه |
 |---|---|---|
-| `Nazzel-win-x64.zip` | **9.2 ميجابايت** مضغوطة (14.5 ميجابايت بعد فك الضغط) | لا شيء، تعمل مباشرة |
+| `Zanzel-win-x64.zip` | **9.2 ميجابايت** مضغوطة (14.5 ميجابايت بعد فك الضغط) | لا شيء، تعمل مباشرة |
 | نسخة تحتاج .NET Runtime | **0.5 ميجابايت** | تثبيت .NET 10 Desktop Runtime مرة واحدة |
 
 الحزمة مضغوطة بترميز trimming لتصل إلى هذا الحجم، لذلك لا يشترط أن يكون .NET مثبتًا.
-أيقونة شريط المهام (`src/Nazzel.Tray`) موجودة في المصدر وتُبنى بأمر واحد، لكنها غير
+أيقونة شريط المهام (`src/Zanzel.Tray`) موجودة في المصدر وتُبنى بأمر واحد، لكنها غير
 موجودة في الحزمة الجاهزة لأن WinForms لا يقبل الترميز، وحجمها وحده 51 ميجابايت.
-البرنامج في الحزمة يعمل بنفس الشكل: شغّل `start-nazzel.bat` وستفتح الواجهة في المتصفح.
+البرنامج في الحزمة يعمل بنفس الشكل: شغّل `start-zanzel.bat` وستفتح الواجهة في المتصفح.
 
 الحزمة المُسلَّمة هي **self-contained**: لا يشترط أن يعرف المستخدم ما هو .NET.
 
@@ -114,19 +120,19 @@ winget install Gyan.FFmpeg
 ## البناء من المصدر
 
 ```bash
-git clone <repo-url> nazzel
-cd nazzel
+git clone <repo-url> zanzel
+cd zanzel
 dotnet build
-dotnet run --project src/Nazzel.Api      # الخدمة + الواجهة على http://127.0.0.1:8731
+dotnet run --project src/Zanzel.Api      # الخدمة + الواجهة على http://127.0.0.1:8731
 ```
 
 لبناء نسخة Windows جاهزة للتوزيع (من أي نظام):
 
 ```bash
-dotnet publish src/Nazzel.Api -c Release -r win-x64 --self-contained true \
+dotnet publish src/Zanzel.Api -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -o dist/api
-dotnet publish src/Nazzel.Tray -c Release -r win-x64 --self-contained true \
+dotnet publish src/Zanzel.Tray -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -o dist
 ```
 
@@ -135,11 +141,11 @@ dotnet publish src/Nazzel.Tray -c Release -r win-x64 --self-contained true \
 ### بنية المشروع
 
 ```
-src/Nazzel.Core/     المنطق: yt-dlp، ffmpeg، الطابور، البودكاست، اللغات، أسماء الملفات
-src/Nazzel.Api/      خدمة ASP.NET Core على 127.0.0.1 + الواجهة المحلية (wwwroot)
-src/Nazzel.Tray/     أيقونة شريط المهام على Windows (تُشغّل الخدمة وتفتح الواجهة)
+src/Zanzel.Core/     المنطق: yt-dlp، ffmpeg، الطابور، البودكاست، اللغات، أسماء الملفات
+src/Zanzel.Api/      خدمة ASP.NET Core على 127.0.0.1 + الواجهة المحلية (wwwroot)
+src/Zanzel.Tray/     أيقونة شريط المهام على Windows (تُشغّل الخدمة وتفتح الواجهة)
 extension/           إضافة Chrome و Edge (Manifest V3)
-tests/Nazzel.Tests/  اختبارات الوحدة (62 اختبارًا)
+tests/Zanzel.Tests/  اختبارات الوحدة (62 اختبارًا)
 scripts/             الاختبار الحي، أيقونات، سكربتات البناء والتشغيل
 ```
 
@@ -173,11 +179,11 @@ python3 scripts/e2e-test.py                   # اختبار حي (الخدمة 
 
 ## اللغات
 
-كل النصوص في `src/Nazzel.Core/Localization/i18n/*.json` (ملف لكل لغة)، ونصوص الإضافة في
+كل النصوص في `src/Zanzel.Core/Localization/i18n/*.json` (ملف لكل لغة)، ونصوص الإضافة في
 `extension/_locales/*/messages.json`.
 
 **لإضافة لغة:** انسخ `en.json` إلى `xx.json`، ترجم القيم، أعد البناء. أو ضع الملف في مجلد
-`i18n` بجوار `Nazzel.exe` ليعمل بدون إعادة بناء. لا حاجة لتغيير أي كود.
+`i18n` بجوار `Zanzel.exe` ليعمل بدون إعادة بناء. لا حاجة لتغيير أي كود.
 
 ---
 
@@ -187,14 +193,14 @@ python3 scripts/e2e-test.py                   # اختبار حي (الخدمة 
 
 ### ١. أنشئ المستودع
 
-من [github.com/new](https://github.com/new): اسم `nazzel`، واختر **Private** أو **Public**،
+من [github.com/new](https://github.com/new): اسم `zanzel`، واختر **Private** أو **Public**،
 ولا تُضف README (المشروع عنده واحد).
 
 ### ٢. اربط المستودع وارفع
 
 ```bash
-cd path/to/nazzel
-git remote add origin git@github.com:<USERNAME>/nazzel.git
+cd path/to/zanzel
+git remote add origin git@github.com:<USERNAME>/zanzel.git
 git branch -M main
 git push -u origin main
 ```
@@ -238,7 +244,7 @@ git push --force-with-lease
 
 - الخدمة تستمع على `127.0.0.1` فقط، وترفض أي طلب ليس من الجهاز نفسه.
 - لا حسابات، لا تتبّع، لا سيرفر وسيط. الأدوات (yt-dlp و ffmpeg) تتصل بالمواقع التي تطلبها فقط.
-- بياناتك: `%LOCALAPPDATA%\Nazzel` (السجل والإعدادات)، والملفات في مجلد التنزيل.
+- بياناتك: `%LOCALAPPDATA%\Zanzel` (السجل والإعدادات)، والملفات في مجلد التنزيل.
 
 ## الترخيص
 

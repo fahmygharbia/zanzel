@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zanzel.Api/Zanzel.Api.csproj" />
+    <Project Path="src/Zanzel.Core/Zanzel.Core.csproj" />
+    <Project Path="src/Zanzel.Tray/Zanzel.Tray.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Zanzel.Tests/Zanzel.Tests.csproj" />
+  </Folder>
+</Solution>

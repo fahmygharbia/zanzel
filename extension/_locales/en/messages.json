@@ -1,21 +1,21 @@
 {
   "appName": {
-    "message": "Nazzel"
+    "message": "Zanzel"
   },
   "appDesc": {
-    "message": "Adds a download button to any page with video or audio, and sends it to the Nazzel app on your computer."
+    "message": "Adds a download button to any page with video or audio, and sends it to the Zanzel app on your computer."
   },
   "statusRunning": {
-    "message": "Nazzel is running"
+    "message": "Zanzel is running"
   },
   "statusStopped": {
-    "message": "Nazzel is not running"
+    "message": "Zanzel is not running"
   },
   "statusStoppedHint": {
-    "message": "Start the Nazzel app on your computer, then reopen this window."
+    "message": "Start the Zanzel app on your computer, then reopen this window."
   },
   "openApp": {
-    "message": "Open Nazzel"
+    "message": "Open Zanzel"
   },
   "port": {
     "message": "Port"

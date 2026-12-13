@@ -1,21 +1,21 @@
 {
   "appName": {
-    "message": "Nazzel"
+    "message": "Zanzel"
   },
   "appDesc": {
-    "message": "Ajoute un bouton de téléchargement à toute page avec vidéo ou audio et lenvoieàlapp Nazzel sur votre ordinateur."
+    "message": "Ajoute un bouton de téléchargement à toute page avec vidéo ou audio et lenvoieàlapp Zanzel sur votre ordinateur."
   },
   "statusRunning": {
-    "message": "Nazzel fonctionne"
+    "message": "Zanzel fonctionne"
   },
   "statusStopped": {
-    "message": "Nazzel ne fonctionne pas"
+    "message": "Zanzel ne fonctionne pas"
   },
   "statusStoppedHint": {
-    "message": "Démarrez l'app Nazzel sur votre ordinateur puis rouvrez cette fenêtre."
+    "message": "Démarrez l'app Zanzel sur votre ordinateur puis rouvrez cette fenêtre."
   },
   "openApp": {
-    "message": "Ouvrir Nazzel"
+    "message": "Ouvrir Zanzel"
   },
   "port": {
     "message": "Port"

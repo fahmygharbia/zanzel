@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generates the Nazzel icons (PNG + Windows .ico) with no external libraries.
+"""Generates the Zanzel icons (PNG + Windows .ico) with no external libraries.
 
 Run from the repo root:  python3 scripts/make-icons.py
-Outputs: extension/icons/*.png, src/Nazzel.Tray/app.ico, src/Nazzel.Api/wwwroot/icon-32.png
+Outputs: extension/icons/*.png, src/Zanzel.Tray/app.ico, src/Zanzel.Api/wwwroot/icon-32.png
 """
 import math
 import os
@@ -159,14 +159,14 @@ def main():
         with open(os.path.join(icon_dir, f"{size}.png"), "wb") as handle:
             handle.write(rendered[size])
 
-    wwwroot = os.path.join(ROOT, "src", "Nazzel.Api", "wwwroot")
+    wwwroot = os.path.join(ROOT, "src", "Zanzel.Api", "wwwroot")
     os.makedirs(wwwroot, exist_ok=True)
     with open(os.path.join(wwwroot, "icon-32.png"), "wb") as handle:
         handle.write(rendered[32])
     with open(os.path.join(wwwroot, "icon-128.png"), "wb") as handle:
         handle.write(rendered[128])
 
-    tray = os.path.join(ROOT, "src", "Nazzel.Tray")
+    tray = os.path.join(ROOT, "src", "Zanzel.Tray")
     os.makedirs(tray, exist_ok=True)
     with open(os.path.join(tray, "app.ico"), "wb") as handle:
         handle.write(ico_bytes([(s, rendered[s]) for s in (16, 24, 32, 48, 64, 128, 256)]))

@@ -1,4 +1,4 @@
-/* Nazzel extension background worker.
+/* Zanzel extension background worker.
  *
  * All calls to the local service go through here. A content script's own fetch would be
  * subject to the page's content-security-policy, which many sites set to block localhost.
@@ -47,19 +47,19 @@ async function api(path, options = {}) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
 
-  if (message.type === 'nazzel:api') {
+  if (message.type === 'zanzel:api') {
     api(message.path, message.options || {})
       .then((data) => sendResponse({ ok: true, data }))
       .catch((error) => sendResponse({ ok: false, code: error.code || null, error: error.message || 'error' }));
     return true;
   }
 
-  if (message.type === 'nazzel:port') {
+  if (message.type === 'zanzel:port') {
     getPort().then((port) => sendResponse({ ok: true, port }));
     return true;
   }
 
-  if (message.type === 'nazzel:setPort') {
+  if (message.type === 'zanzel:setPort') {
     const port = Number(message.port);
     if (!Number.isFinite(port) || port < 1024 || port > 65535) {
       sendResponse({ ok: false, error: 'bad_port' });
@@ -69,7 +69,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === 'nazzel:openApp') {
+  if (message.type === 'zanzel:openApp') {
     (async () => {
       const port = await getPort();
       await chrome.tabs.create({ url: `http://127.0.0.1:${port}/` });

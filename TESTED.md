@@ -1,4 +1,4 @@
-# What was tested, and what was not
+# Zanzel - what was tested, and what was not
 
 Tested on a Linux x64 machine with .NET 10.0.405, yt-dlp 2026.10.21 and ffmpeg 8.1.3.
 The Windows build compiles for `win-x64` from the same source but was not run on Windows
@@ -22,16 +22,18 @@ here; see the last section.
 | 12 | Pause a running download | HLS test stream | paused, 4 partial files kept |
 | 13 | Resume a paused download | HLS test stream | finished, 166 MB |
 | 14 | Job history after restart | local | 10 jobs listed from disk |
-| 15 | Unit tests | `dotnet test` | 67 passed |
 | 16 | The trimmed build still works | trimmed linux-x64 publish | health, i18n, inspect and a real download |
 | 17 | Schedule a download for later | HLS test stream | waited as `scheduled`, then finished |
 | 18 | Settings round-trip (speed, subtitles, folders, clipboard, notifications) | unit tests | saved and reloaded |
+| 19 | Download a real image | gstatic.com JPG | 43 KB, filed under `Images` |
+| 20 | Download a real document | pdfobject.com PDF | 18 KB, filed under `Documents` |
+| 21 | Unit tests | `dotnet test` | 117 passed |
 
 Run them yourself:
 
 ```bash
 dotnet test
-dotnet run --project src/Nazzel.Api &
+dotnet run --project src/Zanzel.Api &
 python3 scripts/e2e-test.py
 ```
 
@@ -47,7 +49,7 @@ python3 scripts/e2e-test.py
   one exercised by the live test, but it was not loaded into a real Chrome profile here
   (no browser profile in this environment). **Load it once on your machine to confirm.**
 - **The Windows tray app**: compiles for `win-x64`; it was not executed (no Windows here).
-  If it misbehaves, `start-nazzel.bat` runs the service directly without it.
+  If it misbehaves, `start-zanzel.bat` runs the service directly without it.
 - **Cookies-from-browser**: the argument is passed and unit-tested; it was not exercised
   against a real browser profile.
 

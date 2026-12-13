@@ -1,21 +1,21 @@
 {
   "appName": {
-    "message": "Nazzel"
+    "message": "Zanzel"
   },
   "appDesc": {
-    "message": "Añade un botón de descarga a cualquier página con vídeo o audio y lo envía a la app Nazzel de tu equipo."
+    "message": "Añade un botón de descarga a cualquier página con vídeo o audio y lo envía a la app Zanzel de tu equipo."
   },
   "statusRunning": {
-    "message": "Nazzel está en marcha"
+    "message": "Zanzel está en marcha"
   },
   "statusStopped": {
-    "message": "Nazzel no está en marcha"
+    "message": "Zanzel no está en marcha"
   },
   "statusStoppedHint": {
-    "message": "Inicia la app Nazzel en tu equipo y vuelve a abrir esta ventana."
+    "message": "Inicia la app Zanzel en tu equipo y vuelve a abrir esta ventana."
   },
   "openApp": {
-    "message": "Abrir Nazzel"
+    "message": "Abrir Zanzel"
   },
   "port": {
     "message": "Puerto"

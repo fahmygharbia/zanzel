@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Live end-to-end test for the Nazzel service.
+"""Live end-to-end test for the Zanzel service.
 
-Starts nothing: run the service first (dotnet run --project src/Nazzel.Api), then:
+Starts nothing: run the service first (dotnet run --project src/Zanzel.Api), then:
     python3 scripts/e2e-test.py
 
 It exercises the real pipeline against public sources that work from anywhere:
@@ -18,8 +18,8 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = os.environ.get("NAZZEL_URL", "http://127.0.0.1:8731")
-DOWNLOAD_DIR = os.environ.get("NAZZEL_DOWNLOAD_DIR", os.path.expanduser("~/Downloads/Nazzel"))
+BASE = os.environ.get("ZANZEL_URL", "http://127.0.0.1:8731")
+DOWNLOAD_DIR = os.environ.get("ZANZEL_DOWNLOAD_DIR", os.path.expanduser("~/Downloads/Zanzel"))
 HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
 FEED = "https://feeds.simplecast.com/54nAGcIl"
 
@@ -254,7 +254,27 @@ def main():
     record("schedule a download for later", scheduled_ok and finished["status"] == "done",
            f"waited as '{early['status']}', then {finished['status']}")
 
-    # 13. history survives
+    # 13. a real image and a real document, filed by category
+    IMAGE = "https://www.gstatic.com/webp/gallery/1.jpg"
+    PDF = "https://pdfobject.com/pdf/sample.pdf"
+
+    for url, expected_category, expected_ext in ((IMAGE, "image", ".jpg"), (PDF, "document", ".pdf")):
+        info = api("/api/inspect", "POST", {"url": url})
+        inspected = info.get("kind") == "file" and info.get("category") == expected_category
+        created = api("/api/jobs", "POST", {
+            "url": url, "kind": "file", "title": info.get("fileName"),
+            "contentType": info.get("contentType")
+        })
+        job = wait_for(created["jobs"][0]["id"], timeout=120)
+        path = job.get("filePath") or ""
+        filed = os.path.sep + expected_category.capitalize() + os.path.sep in path or \
+                os.path.sep + ("Images" if expected_category == "image" else "Documents") + os.path.sep in path
+        ok = (inspected and job["status"] == "done" and path.lower().endswith(expected_ext)
+              and os.path.exists(path) and job.get("fileSize", 0) > 1000 and job.get("category") == expected_category)
+        record(f"download a real {expected_category}", ok,
+               f"{os.path.basename(path)} · {job.get('fileSize', 0)//1024} KB · folder {os.path.basename(os.path.dirname(path))}")
+
+    # 14. history survives
     jobs = api("/api/jobs")["jobs"]
     record("job history is listed", len(jobs) >= 7, f"{len(jobs)} jobs")
 
