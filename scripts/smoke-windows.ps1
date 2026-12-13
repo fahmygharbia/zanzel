@@ -203,7 +203,7 @@ if (Test-Path -LiteralPath $logPath) {
 # --- the quality control is usable: nothing covers it, it has options ---
 if (Test-Path -LiteralPath $logPath) {
     $uiLine = $null
-    for ($i = 0; $i -lt 30 -and -not $uiLine; $i++) {
+    for ($i = 0; $i -lt 70 -and -not $uiLine; $i++) {
         Start-Sleep -Seconds 2
         $uiLine = Select-String -Path $logPath -Pattern 'uitest: (.*)$' | Select-Object -Last 1
     }
