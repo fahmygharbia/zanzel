@@ -250,8 +250,9 @@ if (-not $SkipCaptures) {
             $copy = $template.PSObject.Copy()
             $copy | Add-Member -NotePropertyName language -NotePropertyValue $variant.language -Force
             $copy | Add-Member -NotePropertyName theme -NotePropertyValue $variant.theme -Force
-            $copy.projectFolder = $downloads
-            $copy.downloadFolder = $downloads
+            foreach ($name in @("projectFolder", "downloadFolder")) {
+                if ($copy.PSObject.Properties[$name]) { $copy.$name = $downloads }
+            }
             $copy | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $dataDir "settings.json") -Encoding UTF8
         }
 
