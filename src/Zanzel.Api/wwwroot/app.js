@@ -706,6 +706,21 @@ async function refreshJobs() {
   }
   notifyFinished(previous);
   renderQueue();
+  revealNewFailure(previous);
+}
+
+// When a job turns into a failure, put it in front of the person instead of leaving it below
+// the fold: the reason is the only thing worth reading at that moment.
+function revealNewFailure(previous) {
+  if (!previous || !state.jobs) return;
+  let failed = null;
+  for (const [id, job] of state.jobs) {
+    const before = previous.get(id);
+    if (job.status === 'error' && before && before.status !== 'error') failed = job;
+  }
+  if (!failed) return;
+  const node = document.querySelector('.job[data-id="' + failed.id + '"]');
+  if (node && node.scrollIntoView) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 /// A desktop notification when something finished, if the user asked for them.
