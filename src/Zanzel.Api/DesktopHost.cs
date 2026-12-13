@@ -122,6 +122,8 @@ internal static class DesktopHost
                 {
                     var report = await RunUiSelfTest(web);
                     StartupLog.Write($"uitest: {report}");
+                    var playlistReport = await RunPlaylistSelfTest(web);
+                    StartupLog.Write($"playlisttest: {playlistReport}");
                 }
             }
             catch
@@ -318,6 +320,79 @@ internal static class DesktopHost
 })()"));
 
         return state.TrimEnd('}') + ",\"opened\":" + opened + ",\"chosen\":" + chosen + "}";
+    }
+
+
+    /// <summary>
+    /// Opens a podcast feed, which is the only playlist this machine can reach, and checks what the
+    /// window shows about it: a length and a size for each row, totals above the list, and an action
+    /// bar that appears once something is picked.
+    /// </summary>
+    private static async Task<string> RunPlaylistSelfTest(Microsoft.Web.WebView2.WinForms.WebView2 web)
+    {
+        static string Unquote(string? json) => (json ?? "").Trim().Trim('"').Replace("\\\"", "\"");
+
+        await web.ExecuteScriptAsync(@"
+(function () {
+  const url = document.querySelector('#url-input');
+  if (!url) return 'no-input';
+  url.value = 'https://feeds.simplecast.com/54nAGcIl';
+  url.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector('#inspect-btn').click();
+  return 'clicked';
+})()");
+
+        const string probe = @"
+(function () {
+  const rows = document.querySelectorAll('#entries .entry');
+  const totals = document.querySelector('#playlist-totals');
+  return JSON.stringify({
+    rows: rows.length,
+    withDuration: Array.from(rows).filter((r) => { const d = r.querySelector('.dur'); return d && d.textContent.trim() && d.textContent.trim() !== '—'; }).length,
+    withSize: Array.from(rows).filter((r) => { const s = r.querySelector('.size'); return s && s.textContent.trim() && s.textContent.trim() !== '—'; }).length,
+    withThumb: Array.from(rows).filter((r) => r.querySelector('img.entry-thumb')).length,
+    totals: totals && !totals.hidden ? totals.textContent.trim() : '',
+    barHiddenBefore: document.querySelector('#selection-bar') ? document.querySelector('#selection-bar').hidden : null
+  });
+})()";
+
+        var state = "";
+        for (var i = 0; i < 180; i++)
+        {
+            state = Unquote(await web.ExecuteScriptAsync(probe));
+            if (state.Contains("\"rows\":") && !state.Contains("\"rows\":0")) break;
+            await Task.Delay(500);
+        }
+        if (!state.Contains("\"rows\":") || state.Contains("\"rows\":0")) return state;
+
+        // Pick one row the way a person does, then read the bar.
+        var after = Unquote(await web.ExecuteScriptAsync(@"
+(function () {
+  const first = document.querySelector('#entries .entry input[type=checkbox]');
+  if (first) { first.click(); }
+  const bar = document.querySelector('#selection-bar');
+  const count = document.querySelector('#selection-count');
+  const selectedRows = document.querySelectorAll('#entries .entry.picked').length;
+  return JSON.stringify({
+    barHiddenAfterPick: bar ? bar.hidden : null,
+    count: count ? count.textContent.trim() : '',
+    selectedRows: selectedRows
+  });
+})()"));
+        await Task.Delay(200);
+
+        // Select all, then clear, so both buttons are proven.
+        var all = Unquote(await web.ExecuteScriptAsync(@"
+(function () {
+  document.querySelector('#select-all-btn').click();
+  const picked = document.querySelectorAll('#entries .entry.picked').length;
+  document.querySelector('#select-none-btn').click();
+  const afterClear = document.querySelectorAll('#entries .entry.picked').length;
+  const bar = document.querySelector('#selection-bar');
+  return JSON.stringify({ picked, afterClear, barHiddenAfterClear: bar ? bar.hidden : null });
+})()"));
+
+        return state.TrimEnd('}') + ",\"afterPick\":" + after + ",\"selectAll\":" + all + "}";
     }
 
     private static void ShowFailure(Form window, string message, Exception ex)

@@ -469,23 +469,94 @@ function renderEntries() {
     check.addEventListener('change', () => {
       if (check.checked) state.selection.add(entry.index);
       else state.selection.delete(entry.index);
+      row.classList.toggle('picked', check.checked);
       updatePlaylistCount();
       updateEstimate();
     });
 
     const idx = el('span', 'idx', String(entry.index));
+
+    if (entry.thumbnail) {
+      const thumb = document.createElement('img');
+      thumb.className = 'entry-thumb';
+      thumb.src = entry.thumbnail;
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      thumb.referrerPolicy = 'no-referrer';
+      row.appendChild(check);
+      row.appendChild(idx);
+      row.appendChild(thumb);
+    } else {
+      const blank = el('span', 'entry-thumb blank');
+      row.appendChild(check);
+      row.appendChild(idx);
+      row.appendChild(blank);
+    }
+
     const name = el('span', 'name', entry.title || entry.url || ('#' + entry.index));
     name.dir = 'auto';
     const dur = el('span', 'dur', fmtDuration(entry.durationSeconds));
+    const size = el('span', 'size', estimateEntrySize(entry) || '—');
 
-    row.appendChild(check);
-    row.appendChild(idx);
+    row.classList.toggle('picked', check.checked);
     row.appendChild(name);
     row.appendChild(dur);
+    row.appendChild(size);
     box.appendChild(row);
   });
 
   updatePlaylistCount();
+}
+
+// A rough size for one playlist item, from the quality on screen and the item's own length.
+// It is labelled as an estimate in the window, because the real size is only known once the
+// download reads the file's headers.
+function estimateEntrySize(entry) {
+  const info = state.info;
+  if (!entry || !entry.durationSeconds) return '';
+  const formats = (state.mode === 'audio' ? info.audioFormats : info.formats) || [];
+  const chosen = $('#quality-select').value;
+  let format = null;
+  if (chosen.startsWith('h:')) {
+    const height = parseInt(chosen.slice(2), 10);
+    format = formats.find((f) => Number(f.height) === height) || null;
+  } else if (chosen.startsWith('f:')) {
+    format = formats.find((f) => f.formatId === chosen.slice(2)) || null;
+  }
+  if (!format) {
+    // Best available: use the largest format that reports a bitrate.
+    format = formats
+      .filter((f) => f.bitrateKbps)
+      .sort((a, b) => (b.bitrateKbps || 0) - (a.bitrateKbps || 0))[0] || null;
+  }
+  if (!format) return '';
+  if (format.bytes && !format.bitrateKbps) return '~' + fmtBytes(format.bytes);
+  if (!format.bitrateKbps) return '';
+  const bytes = (format.bitrateKbps * 1000 / 8) * entry.durationSeconds;
+  return '~' + fmtBytes(Math.round(bytes));
+}
+
+function playlistTotals(entries) {
+  const list = entries || [];
+  const known = list.filter((entry) => entry.durationSeconds);
+  const seconds = known.reduce((sum, entry) => sum + entry.durationSeconds, 0);
+  const sized = known.map((entry) => estimateEntrySize(entry)).filter(Boolean);
+  const totalBytes = sized.reduce((sum, text) => sum + parseSize(text), 0);
+  return {
+    items: list.length,
+    duration: seconds > 0 ? fmtDuration(seconds) : '',
+    size: sized.length === list.length && totalBytes > 0 ? '~' + fmtBytes(totalBytes) : ''
+  };
+}
+
+// Reads "~12.3 MB" back into bytes, so the per-item estimates can be added up.
+function parseSize(text) {
+  const match = /([\d.]+)\s*(B|KB|MB|GB|TB)/i.exec(String(text));
+  if (!match) return 0;
+  const value = parseFloat(match[1]);
+  const unit = match[2].toUpperCase();
+  const scale = { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 }[unit] || 1;
+  return Math.round(value * scale);
 }
 
 function updatePlaylistCount() {
@@ -496,6 +567,25 @@ function updatePlaylistCount() {
   $('#playlist-count').textContent = state.playlistMode === 'items'
     ? count + ' / ' + total + ' ' + t('label.items')
     : total + ' ' + t('label.items');
+
+  // The totals line answers "how long will this take and how big will it be" before he starts.
+  const totals = playlistTotals(info.entries);
+  const parts = [totals.items + ' ' + t('label.items')];
+  if (totals.duration) parts.push(t('playlist.totalDuration').replace('{value}', totals.duration));
+  if (totals.size) parts.push(t('playlist.totalSize').replace('{value}', totals.size));
+  const totalsNode = $('#playlist-totals');
+  if (totalsNode) {
+    totalsNode.hidden = state.playlistMode !== 'items';
+    totalsNode.textContent = parts.join(' · ');
+  }
+
+  // The action bar only exists while something is picked.
+  const bar = $('#selection-bar');
+  if (bar) {
+    const visible = state.playlistMode === 'items' && count > 0;
+    bar.hidden = !visible;
+    $('#selection-count').textContent = t('playlist.selected').replace('{n}', String(count));
+  }
 }
 
 function updateEstimate() {
@@ -1096,6 +1186,24 @@ function bindEvents() {
 
   $('#save-settings').addEventListener('click', saveSettings);
   $('#set-theme').addEventListener('change', (event) => applyTheme(event.target.value));
+
+  $('#select-all-btn').addEventListener('click', () => {
+    const info = state.info;
+    if (!info || info.kind !== 'playlist') return;
+    (info.entries || []).forEach((entry) => state.selection.add(entry.index));
+    renderEntries();
+    updateEstimate();
+  });
+
+  $('#select-none-btn').addEventListener('click', () => {
+    state.selection.clear();
+    renderEntries();
+    updateEstimate();
+  });
+
+  $('#download-selected-btn').addEventListener('click', () => {
+    submitJobs();
+  });
 
   $('#ext-copy').addEventListener('click', async () => {
     const copy = $('#ext-copy');
