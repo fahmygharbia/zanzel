@@ -111,3 +111,38 @@ public sealed class ApiError
     public static ApiError Create(string code, string message, string? detail = null)
         => new() { Code = code, Error = message, Detail = detail };
 }
+
+/// <summary>What the window shows about the browser extension.</summary>
+public sealed class ExtensionStatusDto
+{
+    public string Folder { get; set; } = "";
+    public bool FolderReady { get; set; }
+    public bool Connected { get; set; }
+    public DateTimeOffset? LastSeen { get; set; }
+    public string? Browser { get; set; }
+    public List<ExtensionBrowserDto> Browsers { get; set; } = new();
+}
+
+public sealed class ExtensionBrowserDto
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public bool Found { get; set; }
+}
+
+public sealed class ExtensionOpenRequest
+{
+    public string? Browser { get; set; }
+}
+
+public sealed class ExtensionPingRequest
+{
+    public string? Browser { get; set; }
+    public string? Version { get; set; }
+}
+
+public sealed class ExtensionPingResponse
+{
+    public bool Ok { get; set; } = true;
+    public string? Folder { get; set; }
+}

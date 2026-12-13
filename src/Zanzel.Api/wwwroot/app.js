@@ -949,11 +949,67 @@ async function saveSettings() {
 
 /* ---------- views ---------- */
 
+
+/* ---------- the browser extension ---------- */
+
+function relativeSeen(iso) {
+  if (!iso) return '';
+  const then = new Date(iso).getTime();
+  if (!Number.isFinite(then)) return '';
+  const minutes = Math.round((Date.now() - then) / 60000);
+  if (minutes < 1) return t('ext.justNow');
+  if (minutes < 60) return t('ext.minutesAgo').replace('{n}', String(minutes));
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return t('ext.hoursAgo').replace('{n}', String(hours));
+  return new Date(then).toLocaleDateString();
+}
+
+async function loadExtension() {
+  const pill = $('#ext-pill');
+  if (!pill) return;
+  let status = null;
+  try {
+    status = await api('/api/extension');
+  } catch {
+    pill.textContent = t('ext.statusUnknown');
+    pill.className = 'ext-pill off';
+    return;
+  }
+
+  pill.textContent = status.connected ? t('ext.statusConnected') : t('ext.statusNever');
+  pill.className = 'ext-pill ' + (status.connected ? 'on' : 'off');
+  $('#ext-seen').textContent = status.connected ? relativeSeen(status.lastSeen) : '';
+
+  const folder = $('#ext-folder');
+  folder.value = status.folder || '';
+  $('#ext-folder-hint').hidden = !!status.folderReady;
+
+  const box = $('#ext-browsers');
+  box.innerHTML = '';
+  const found = (status.browsers || []).filter((browser) => browser.found);
+  $('#ext-no-browser').hidden = found.length > 0;
+  found.forEach((browser) => {
+    const button = document.createElement('button');
+    button.className = 'btn';
+    button.textContent = t('ext.open').replace('{browser}', browser.name);
+    button.addEventListener('click', async () => {
+      try {
+        const result = await api('/api/extension/open', { method: 'POST', body: { browser: browser.id } });
+        if (!result || !result.opened) toast(t('ext.openFailed').replace('{browser}', browser.name), true);
+      } catch (error) {
+        toast(errorText(error), true);
+      }
+    });
+    box.appendChild(button);
+  });
+}
+
 function showView(name) {
   $$('.view').forEach((view) => { view.hidden = view.id !== 'view-' + name; });
   $$('.tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.view === name));
   // A hash keeps the current screen in the address bar, so it can be linked to.
   if (history.replaceState) history.replaceState(null, '', '#' + name);
+  if (name === 'extension') loadExtension();
 }
 
 /* ---------- wiring ---------- */
@@ -1040,6 +1096,22 @@ function bindEvents() {
 
   $('#save-settings').addEventListener('click', saveSettings);
   $('#set-theme').addEventListener('change', (event) => applyTheme(event.target.value));
+
+  $('#ext-copy').addEventListener('click', async () => {
+    const copy = $('#ext-copy');
+    try {
+      await navigator.clipboard.writeText($('#ext-folder').value);
+      copy.textContent = t('ext.copied');
+      setTimeout(() => { copy.textContent = t('ext.copy'); }, 1600);
+    } catch {
+      $('#ext-folder').select();
+    }
+  });
+
+  $('#ext-open-folder').addEventListener('click', async () => {
+    try { await api('/api/open-folder', { method: 'POST', body: { path: $('#ext-folder').value } }); }
+    catch (error) { toast(errorText(error), true); }
+  });
 
   $('#open-folder-btn').addEventListener('click', async () => {
     try { await api('/api/open-folder', { method: 'POST', body: { path: $('#set-folder').value.trim() } }); }
@@ -1180,6 +1252,7 @@ async function init() {
   bindEvents();
   bindDropdowns();
   await refreshJobs();
+  await loadExtension();
   startPolling();
 
   const hash = (location.hash || '').replace('#', '');

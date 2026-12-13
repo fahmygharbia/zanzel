@@ -48,6 +48,8 @@ jobs:
             -p:EnableCompressionInSingleFile=true -o dist/app
           New-Item -ItemType Directory -Force dist/app/bin | Out-Null
           Copy-Item src/Zanzel.Api/tools-win/* dist/app/bin/ -Force -Recurse
+          # The installer ships the extension folder next to the exe, so the test must see it too.
+          Copy-Item extension dist/app/extension -Recurse -Force
           Get-ChildItem dist/app | Select-Object Name, Length
 
       - name: Smoke test the app on Windows

@@ -255,6 +255,34 @@ app.MapPost("/api/open-folder", (OpenFolderRequest request) =>
     return Results.Ok(new OpenedResponse { Opened = true });
 });
 
+app.MapGet("/api/extension", () =>
+{
+    var (lastSeen, browser) = ExtensionHost.ReadState();
+    return Results.Ok(new ExtensionStatusDto
+    {
+        Folder = ExtensionHost.Folder,
+        FolderReady = ExtensionHost.FolderReady,
+        Connected = lastSeen is not null,
+        LastSeen = lastSeen,
+        Browser = browser,
+        Browsers = ExtensionHost.Browsers()
+            .Select(b => new ExtensionBrowserDto { Id = b.Id, Name = b.Name, Found = b.Found })
+            .ToList()
+    });
+});
+
+// The extension calls this as soon as it is installed and whenever its popup opens, so the
+// window can say "connected" from evidence rather than from hope.
+app.MapPost("/api/extension/ping", (ExtensionPingRequest? request) =>
+{
+    ExtensionHost.RecordPing(request?.Browser);
+    StartupLog.Write($"extension ping from {request?.Browser ?? "unknown"} {request?.Version ?? ""}".Trim());
+    return Results.Ok(new ExtensionPingResponse { Ok = true, Folder = ExtensionHost.Folder });
+});
+
+app.MapPost("/api/extension/open", (ExtensionOpenRequest request) =>
+    Results.Ok(new OpenedResponse { Opened = ExtensionHost.OpenExtensionsPage(request.Browser ?? "") }));
+
 app.MapFallbackToFile("index.html");
 
 app.Lifetime.ApplicationStopping.Register(() =>

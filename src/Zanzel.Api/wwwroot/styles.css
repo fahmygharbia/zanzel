@@ -442,3 +442,21 @@ main {
 :root[data-theme="light"] .dd-btn { background: #ffffff; }
 :root[data-theme="light"] .dd-list { background: #ffffff; box-shadow: 0 18px 40px rgba(16, 32, 54, 0.16); }
 :root[data-theme="light"] .dd-item:hover { background: #eef4fd; }
+
+/* ---------- the browser extension screen ---------- */
+.ext-status { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
+.ext-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+}
+.ext-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ext-pill.on { color: #4ade80; background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.35); }
+.ext-pill.off { color: var(--muted); }
+.ext-steps { margin: 0 0 18px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.5; }
+.ext-steps li::marker { color: var(--accent); }
+#view-extension .row { flex-wrap: wrap; }

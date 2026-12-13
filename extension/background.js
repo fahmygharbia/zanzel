@@ -81,6 +81,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return false;
 });
 
+// Tells the app that the extension is really installed here. The app shows "Connected" only
+// after one of these arrives, so the window never claims something it has not seen.
+async function reportPresence() {
+  const port = await getPort();
+  try {
+    await fetch(`http://127.0.0.1:${port}/api/extension/ping`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        browser: navigator.userAgent.includes('Edg/') ? 'edge' : 'chrome',
+        version: chrome.runtime.getManifest().version
+      })
+    });
+  } catch {
+    // The app is closed: nothing to report to, and nothing to fix from here.
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     const port = await getPort();
@@ -90,4 +108,15 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       // Nothing to do here: the popup and the page button both explain the missing service.
     }
   }
+  reportPresence();
 });
+
+chrome.runtime.onStartup.addListener(() => { reportPresence(); });
+
+// The app may be opened long after the browser: say hello again every half hour.
+chrome.alarms.create('zanzel:presence', { periodInMinutes: 30 });
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'zanzel:presence') reportPresence();
+});
+
+reportPresence();

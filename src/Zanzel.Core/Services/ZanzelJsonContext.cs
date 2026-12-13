@@ -34,6 +34,10 @@ namespace Zanzel.Core.Services;
 [JsonSerializable(typeof(JobsResponse))]
 [JsonSerializable(typeof(RemovedResponse))]
 [JsonSerializable(typeof(OpenedResponse))]
+[JsonSerializable(typeof(ExtensionStatusDto))]
+[JsonSerializable(typeof(ExtensionOpenRequest))]
+[JsonSerializable(typeof(ExtensionPingRequest))]
+[JsonSerializable(typeof(ExtensionPingResponse))]
 public sealed partial class ZanzelJsonContext : JsonSerializerContext
 {
 }

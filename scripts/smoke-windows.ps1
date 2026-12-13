@@ -298,6 +298,22 @@ if ((Test-Path $ffmpeg) -and (Test-Path $ffprobe)) {
     }
 }
 
+# --- the extension screen: the folder ships, a browser is found, and a ping flips the state ---
+try {
+    $ext = Invoke-RestMethod -Uri "$baseUrl/api/extension" -TimeoutSec 10
+    Check "GET /api/extension names the folder" (-not [string]::IsNullOrWhiteSpace($ext.folder)) $ext.folder
+    Check "the extension folder ships with the app" ($ext.folderReady -eq $true) "folderReady: $($ext.folderReady)"
+    Check "the extension has not reported in yet" ($ext.connected -eq $false) "connected: $($ext.connected)"
+    $foundBrowsers = @($ext.browsers | Where-Object { $_.found })
+    Check "a browser that can load it is installed" ($foundBrowsers.Count -gt 0) (($ext.browsers | ForEach-Object { "$($_.id):$($_.found)" }) -join ", ")
+    $pingBody = @{ browser = "edge"; version = "test" } | ConvertTo-Json
+    Invoke-RestMethod -Uri "$baseUrl/api/extension/ping" -Method Post -ContentType "application/json" -Body $pingBody -TimeoutSec 10 | Out-Null
+    $extAfter = Invoke-RestMethod -Uri "$baseUrl/api/extension" -TimeoutSec 10
+    Check "a ping from the extension turns the screen to connected" (($extAfter.connected -eq $true) -and ($extAfter.browser -eq "edge")) ("connected {0}, browser {1}, seen {2}" -f $extAfter.connected, $extAfter.browser, $extAfter.lastSeen)
+} catch {
+    Check "GET /api/extension" $false $_.Exception.Message
+}
+
 # --- inspecting a stream is what fills the quality list, so it must answer on its own ---
 try {
     $streamBody = @{ url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" } | ConvertTo-Json
