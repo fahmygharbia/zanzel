@@ -175,6 +175,30 @@ if ($window) {
     }
 }
 
+# --- the window fits the work area, taskbar included ---
+if ($window) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $workArea = [System.Windows.Forms.SystemInformation]::WorkingArea
+    $rect = New-Object ZanzelWin32+RECT
+    [void][ZanzelWin32]::GetWindowRect($window.Handle, [ref]$rect)
+    $inside = ($rect.Left -ge $workArea.Left) -and ($rect.Top -ge $workArea.Top) -and
+              ($rect.Right -le $workArea.Right) -and ($rect.Bottom -le $workArea.Bottom)
+    Check "window sits inside the work area" $inside ("window {0},{1}-{2},{3} | work area {4},{5}-{6},{7}" -f $rect.Left, $rect.Top, $rect.Right, $rect.Bottom, $workArea.Left, $workArea.Top, $workArea.Right, $workArea.Bottom)
+}
+
+# --- the page does not scroll sideways ---
+Start-Sleep -Seconds 2
+if (Test-Path -LiteralPath $logPath) {
+    $layoutLine = Select-String -Path $logPath -Pattern 'layout: .*"scroll":(\d+).*"client":(\d+)' | Select-Object -Last 1
+    if ($layoutLine) {
+        $scroll = [int]$layoutLine.Matches[0].Groups[1].Value
+        $client = [int]$layoutLine.Matches[0].Groups[2].Value
+        Check "page does not scroll horizontally" ($scroll -le ($client + 1)) ("scrollWidth {0} vs clientWidth {1}" -f $scroll, $client)
+    } else {
+        Check "page does not scroll horizontally" $false "no layout line in the log"
+    }
+}
+
 # --- the API ---
 try {
     $health = Invoke-RestMethod -Uri "$baseUrl/api/health" -TimeoutSec 10

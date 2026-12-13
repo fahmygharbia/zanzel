@@ -107,6 +107,13 @@ internal static class DesktopHost
                 var css = await web.ExecuteScriptAsync("getComputedStyle(document.body).backgroundColor");
                 var parsed = ParseCssColor(css);
                 if (parsed.HasValue) window.BackColor = parsed.Value;
+
+                // Record the layout width, so a page that scrolls sideways shows up in the
+                // log instead of only to the person using it.
+                var layout = await web.ExecuteScriptAsync(
+                    "JSON.stringify({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})");
+                var text = (layout ?? "").Trim().Trim('"').Replace("\\\"", "\"");
+                StartupLog.Write($"layout: {text}");
             }
             catch
             {
