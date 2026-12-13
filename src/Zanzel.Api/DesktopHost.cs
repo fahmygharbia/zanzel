@@ -221,6 +221,8 @@ internal static class DesktopHost
   if (!url || !form) return 'no-form';
   url.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   url.dispatchEvent(new Event('input', { bubbles: true }));
+  const button = document.querySelector('#inspect-btn');
+  if (button) { button.click(); return 'clicked'; }
   form.requestSubmit();
   return 'submitted';
 })()");
@@ -257,13 +259,18 @@ internal static class DesktopHost
   });
 })()";
 
+        // Inspecting a stream runs the downloader's own probe, which can take a while on a cold
+        // network, so give it up to 90 seconds before calling the control unusable.
         var state = "";
-        for (var i = 0; i < 40; i++)
+        var waited = 0;
+        for (var i = 0; i < 180; i++)
         {
             state = Unquote(await web.ExecuteScriptAsync(probe));
             if (state.Contains("\"step\":\"ready\"") && !state.Contains("\"options\":0")) break;
             await Task.Delay(500);
+            waited += 500;
         }
+        state = state.TrimEnd('}') + ",\"waitedMs\":" + waited + "}";
         if (!state.Contains("ready")) return state;
 
         // 3. Click it where a person would, through the DevTools protocol so it is a real mouse click.
