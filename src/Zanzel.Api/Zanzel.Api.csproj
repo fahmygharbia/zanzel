@@ -14,6 +14,8 @@
     <Description>Local download service for Zanzel</Description>
     <!-- Embedded in the exe: Explorer, the taskbar, the title bar and Alt-Tab all use it. -->
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- Per-monitor DPI aware: no stretched edges on scaled displays. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">

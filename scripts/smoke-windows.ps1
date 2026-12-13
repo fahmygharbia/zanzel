@@ -139,6 +139,17 @@ if ($window) {
     $shot = Join-Path $OutDir "window.png"
     $captured = Save-WindowScreenshot -Handle $window.Handle -Path $shot
     Check "window screenshot captured" ($captured -and (Test-Path $shot)) $shot
+    if (Test-Path $shot) {
+        # Report the colour a few pixels in from the left edge, so a strip beside the web
+        # content shows up in the numbers and not only to a pair of eyes.
+        Add-Type -AssemblyName System.Drawing
+        $img = [System.Drawing.Bitmap]::FromFile((Resolve-Path $shot))
+        $leftEdge = $img.GetPixel(2, [int]($img.Height / 2))
+        $inside = $img.GetPixel(12, [int]($img.Height / 2))
+        $img.Dispose()
+        $same = ([math]::Abs($leftEdge.R - $inside.R) -lt 24) -and ([math]::Abs($leftEdge.G - $inside.G) -lt 24) -and ([math]::Abs($leftEdge.B - $inside.B) -lt 24)
+        Check "left edge matches the page" $same ("edge rgb({0},{1},{2}) vs page rgb({3},{4},{5})" -f $leftEdge.R, $leftEdge.G, $leftEdge.B, $inside.R, $inside.G, $inside.B)
+    }
 }
 
 # --- the API ---
