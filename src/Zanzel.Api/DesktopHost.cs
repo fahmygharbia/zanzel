@@ -363,6 +363,12 @@ internal static class DesktopHost
             if (state.Contains("\"rows\":") && !state.Contains("\"rows\":0")) break;
             await Task.Delay(500);
         }
+        // The rows and the action bar live in the "selected items only" mode, which is the mode a
+        // person uses when they care about individual items.
+        await web.ExecuteScriptAsync(
+            "(function(){const b=document.querySelector('#playlist-mode [data-pmode=\"items\"]'); if(b) b.click(); return 'items';})()");
+        await Task.Delay(400);
+        state = Unquote(await web.ExecuteScriptAsync(probe));
         if (!state.Contains("\"rows\":") || state.Contains("\"rows\":0")) return state;
 
         // Pick one row the way a person does, then read the bar.

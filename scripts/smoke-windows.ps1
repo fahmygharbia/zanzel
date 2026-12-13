@@ -310,6 +310,7 @@ try {
     Invoke-RestMethod -Uri "$baseUrl/api/extension/ping" -Method Post -ContentType "application/json" -Body $pingBody -TimeoutSec 10 | Out-Null
     $extAfter = Invoke-RestMethod -Uri "$baseUrl/api/extension" -TimeoutSec 10
     Check "a ping from the extension turns the screen to connected" (($extAfter.connected -eq $true) -and ($extAfter.browser -eq "edge")) ("connected {0}, browser {1}, seen {2}" -f $extAfter.connected, $extAfter.browser, $extAfter.lastSeen)
+    Check "the app is still running after the extension checks" (-not $process.HasExited) ($(if ($process.HasExited) { "exited with code $($process.ExitCode)" } else { "running" }))
 } catch {
     Check "GET /api/extension" $false $_.Exception.Message
 }
@@ -399,6 +400,7 @@ if ($plLine) {
     Check "the playlist totals are shown" (-not [string]::IsNullOrWhiteSpace($pl.totals)) $pl.totals
     Check "the action bar appears only when something is picked" (($pl.barHiddenBefore -eq $true) -and ($pl.afterPick.barHiddenAfterPick -eq $false) -and ($pl.afterPick.selectedRows -eq 1)) ("before {0}, after {1}, picked rows {2}, count '{3}'" -f $pl.barHiddenBefore, $pl.afterPick.barHiddenAfterPick, $pl.afterPick.selectedRows, $pl.afterPick.count)
     Check "select all and clear work" (($pl.selectAll.picked -eq $pl.rows) -and ($pl.selectAll.afterClear -eq 0) -and ($pl.selectAll.barHiddenAfterClear -eq $true)) ("picked {0} of {1}, cleared to {2}" -f $pl.selectAll.picked, $pl.rows, $pl.selectAll.afterClear)
+    Check "the app is still running after the playlist checks" (-not $process.HasExited) ($(if ($process.HasExited) { "exited with code $($process.ExitCode)" } else { "running" }))
 } else {
     Check "the playlist reports its state" $false "no playlisttest line in the log"
 }
@@ -424,6 +426,7 @@ try {
     Check "failure screen captured" ($captured -and (Test-Path -LiteralPath $failShot)) $failShot
 } catch {
     $detail = $_.Exception.Message
+    if ($process.HasExited) { $detail = "$detail (the app exited with code $($process.ExitCode))" }
     if (Test-Path -LiteralPath $logPath) {
         $tail = Get-Content -LiteralPath $logPath -Tail 25
         Write-Host "--- app log, last 25 lines ---"
