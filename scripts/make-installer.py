@@ -52,6 +52,7 @@ def collect(folder):
 DIR_IDS = {
     "app": "APPDIR",
     "app\\wwwroot": "WWWROOT",
+    "app\\bin": "BINDIR",
     "extension": "EXTDIR",
     "extension\\_locales": "EXTLOCALES",
     "extension\\_locales\\ar": "EXTLOCALESAR",
@@ -66,6 +67,7 @@ DIR_IDS = {
 DIR_TREE = [
     ("APPDIR", "app", "INSTALLFOLDER"),
     ("WWWROOT", "wwwroot", "APPDIR"),
+    ("BINDIR", "bin", "APPDIR"),
     ("EXTDIR", "extension", "INSTALLFOLDER"),
     ("EXTLOCALES", "_locales", "EXTDIR"),
     ("EXTLOCALESAR", "ar", "EXTLOCALES"),

@@ -14,33 +14,6 @@
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="Zanzel">
-          <Component Id="cf38bc7ae8d66ea0354e2ad50" Guid="F38BC7AE-8D66-EA03-54E2-AD50C1880A5A">
-            <File Id="ff38bc7ae8d66ea0354e2ad50" Source="../release/payload/app/bin/FFMPEG-LICENSE.txt" Name="FFMPEG-LICENSE.txt" KeyPath="yes" />
-          </Component>
-          <Component Id="ce0c695de67f5f3df8f9d4855" Guid="E0C695DE-67F5-F3DF-8F9D-48559EC6B3BD">
-            <File Id="fe0c695de67f5f3df8f9d4855" Source="../release/payload/app/bin/avcodec-63.dll" Name="avcodec-63.dll" KeyPath="yes" />
-          </Component>
-          <Component Id="ce16cf3c8df8d085834ff29e3" Guid="E16CF3C8-DF8D-0858-34FF-29E30B8E9271">
-            <File Id="fe16cf3c8df8d085834ff29e3" Source="../release/payload/app/bin/avfilter-12.dll" Name="avfilter-12.dll" KeyPath="yes" />
-          </Component>
-          <Component Id="c73d67c78e55b29470d287377" Guid="73D67C78-E55B-2947-0D28-737727B1457F">
-            <File Id="f73d67c78e55b29470d287377" Source="../release/payload/app/bin/avformat-63.dll" Name="avformat-63.dll" KeyPath="yes" />
-          </Component>
-          <Component Id="c419a198c90cd71388aa91282" Guid="419A198C-90CD-7138-8AA9-1282EABB6820">
-            <File Id="f419a198c90cd71388aa91282" Source="../release/payload/app/bin/avutil-61.dll" Name="avutil-61.dll" KeyPath="yes" />
-          </Component>
-          <Component Id="c75952cada0a90d7d58f4378c" Guid="75952CAD-A0A9-0D7D-58F4-378C4E61F74E">
-            <File Id="f75952cada0a90d7d58f4378c" Source="../release/payload/app/bin/ffmpeg.exe" Name="ffmpeg.exe" KeyPath="yes" />
-          </Component>
-          <Component Id="ce083cdbd0b47e6dbd7d04c6b" Guid="E083CDBD-0B47-E6DB-D7D0-4C6BFF4CC521">
-            <File Id="fe083cdbd0b47e6dbd7d04c6b" Source="../release/payload/app/bin/ffprobe.exe" Name="ffprobe.exe" KeyPath="yes" />
-          </Component>
-          <Component Id="c13f89150fbf0069088a0473f" Guid="13F89150-FBF0-0690-88A0-473F88ECBC28">
-            <File Id="f13f89150fbf0069088a0473f" Source="../release/payload/app/bin/swresample-7.dll" Name="swresample-7.dll" KeyPath="yes" />
-          </Component>
-          <Component Id="cee84ce384cec6f1ab3950509" Guid="EE84CE38-4CEC-6F1A-B395-050964C3C293">
-            <File Id="fee84ce384cec6f1ab3950509" Source="../release/payload/app/bin/swscale-10.dll" Name="swscale-10.dll" KeyPath="yes" />
-          </Component>
           <Directory Id="APPDIR" Name="app">
             <Component Id="c20d677be061efe1846421863" Guid="20D677BE-061E-FE18-4642-1863D560945D">
               <File Id="f20d677be061efe1846421863" Source="../release/payload/app/Zanzel.Api.exe" Name="Zanzel.Api.exe" KeyPath="yes" />
@@ -81,6 +54,38 @@
               </Component>
               <Component Id="ce171a2798ce96d14794f9cce" Guid="E171A279-8CE9-6D14-794F-9CCE33302F84">
                 <File Id="fe171a2798ce96d14794f9cce" Source="../release/payload/app/wwwroot/styles.css.gz" Name="styles.css.gz" KeyPath="yes" />
+              </Component>
+            </Directory>
+            <Directory Id="BINDIR" Name="bin">
+              <Component Id="cf38bc7ae8d66ea0354e2ad50" Guid="F38BC7AE-8D66-EA03-54E2-AD50C1880A5A">
+                <File Id="ff38bc7ae8d66ea0354e2ad50" Source="../release/payload/app/bin/FFMPEG-LICENSE.txt" Name="FFMPEG-LICENSE.txt" KeyPath="yes" />
+              </Component>
+              <Component Id="ce0c695de67f5f3df8f9d4855" Guid="E0C695DE-67F5-F3DF-8F9D-48559EC6B3BD">
+                <File Id="fe0c695de67f5f3df8f9d4855" Source="../release/payload/app/bin/avcodec-63.dll" Name="avcodec-63.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="ce16cf3c8df8d085834ff29e3" Guid="E16CF3C8-DF8D-0858-34FF-29E30B8E9271">
+                <File Id="fe16cf3c8df8d085834ff29e3" Source="../release/payload/app/bin/avfilter-12.dll" Name="avfilter-12.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="c73d67c78e55b29470d287377" Guid="73D67C78-E55B-2947-0D28-737727B1457F">
+                <File Id="f73d67c78e55b29470d287377" Source="../release/payload/app/bin/avformat-63.dll" Name="avformat-63.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="c419a198c90cd71388aa91282" Guid="419A198C-90CD-7138-8AA9-1282EABB6820">
+                <File Id="f419a198c90cd71388aa91282" Source="../release/payload/app/bin/avutil-61.dll" Name="avutil-61.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="c75952cada0a90d7d58f4378c" Guid="75952CAD-A0A9-0D7D-58F4-378C4E61F74E">
+                <File Id="f75952cada0a90d7d58f4378c" Source="../release/payload/app/bin/ffmpeg.exe" Name="ffmpeg.exe" KeyPath="yes" />
+              </Component>
+              <Component Id="ce083cdbd0b47e6dbd7d04c6b" Guid="E083CDBD-0B47-E6DB-D7D0-4C6BFF4CC521">
+                <File Id="fe083cdbd0b47e6dbd7d04c6b" Source="../release/payload/app/bin/ffprobe.exe" Name="ffprobe.exe" KeyPath="yes" />
+              </Component>
+              <Component Id="c13f89150fbf0069088a0473f" Guid="13F89150-FBF0-0690-88A0-473F88ECBC28">
+                <File Id="f13f89150fbf0069088a0473f" Source="../release/payload/app/bin/swresample-7.dll" Name="swresample-7.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="cee84ce384cec6f1ab3950509" Guid="EE84CE38-4CEC-6F1A-B395-050964C3C293">
+                <File Id="fee84ce384cec6f1ab3950509" Source="../release/payload/app/bin/swscale-10.dll" Name="swscale-10.dll" KeyPath="yes" />
+              </Component>
+              <Component Id="cd4f4f3cd9d46780bfd731096" Guid="D4F4F3CD-9D46-780B-FD73-1096C5D24F36">
+                <File Id="fd4f4f3cd9d46780bfd731096" Source="../release/payload/app/bin/yt-dlp.exe" Name="yt-dlp.exe" KeyPath="yes" />
               </Component>
             </Directory>
           </Directory>
@@ -188,6 +193,7 @@
       <ComponentRef Id="ce083cdbd0b47e6dbd7d04c6b" />
       <ComponentRef Id="c13f89150fbf0069088a0473f" />
       <ComponentRef Id="cee84ce384cec6f1ab3950509" />
+      <ComponentRef Id="cd4f4f3cd9d46780bfd731096" />
       <ComponentRef Id="c8cf1c99e6b6df46a43df0cb7" />
       <ComponentRef Id="c7f9c8266d4ce6e12dcc4109d" />
       <ComponentRef Id="ceb9d429e81fbe45414f91f44" />
