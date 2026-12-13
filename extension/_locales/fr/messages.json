@@ -3,7 +3,7 @@
     "message": "Zanzel"
   },
   "appDesc": {
-    "message": "Ajoute un bouton de téléchargement à toute page avec vidéo ou audio et lenvoieàlapp Zanzel sur votre ordinateur."
+    "message": "Ajoute un bouton de téléchargement à toute page et envoie le lien à l'app Zanzel sur votre ordinateur."
   },
   "statusRunning": {
     "message": "Zanzel fonctionne"

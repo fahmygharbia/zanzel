@@ -4,7 +4,7 @@
     "dir": "ltr"
   },
   "app.name": "Zanzel",
-  "app.tagline": "Téléchargez vidéos, audio et playlists depuis n'importe quel site public.",
+  "app.tagline": "Téléchargez tout depuis n'importe quel lien public, classé par type.",
   "nav.downloads": "Téléchargements",
   "nav.settings": "Paramètres",
   "nav.help": "Aide",

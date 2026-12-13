@@ -3,7 +3,7 @@
     "message": "Zanzel"
   },
   "appDesc": {
-    "message": "Adds a download button to any page with video or audio, and sends it to the Zanzel app on your computer."
+    "message": "Adds a download button to any page and sends the link to the Zanzel app on your computer."
   },
   "statusRunning": {
     "message": "Zanzel is running"

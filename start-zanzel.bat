@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal enableextensions
 cd /d "%~dp0"
 echo.
-echo   Zanzel
+echo   Zanzel - download anything from any public link
 echo   ------ 
 
 rem 1) The packaged build: the service exe sits in api\ next to this file.

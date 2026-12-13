@@ -273,7 +273,7 @@ static IResult Fail500(Exception ex)
 static void PrintBanner(int port, ToolLocator tools, SettingsStore settings)
 {
     Console.WriteLine();
-    Console.WriteLine("  Zanzel 1.0  ·  local download service");
+    Console.WriteLine("  Zanzel 1.0  ·  download anything from any public link");
     Console.WriteLine("  ------------------------------------");
     Console.WriteLine($"  http://127.0.0.1:{port}");
     Console.WriteLine($"  downloads : {settings.Current.ProjectFolder}");
