@@ -65,7 +65,7 @@ d'étape supplémentaire.
 
 | Fichier | Taille | Ce qu'il faut |
 |---|---|---|
-| `Zanzel-Setup-1.0.0-x64.msi` | **158,7 Mo** (166 418 944 octets) | rien : un fichier, un double-clic |
+| `Zanzel-Setup-1.0.0-x64.msi` | **environ 159 Mo** | rien : un fichier, un double-clic |
 | version portable (dossier) | à peu près pareil une fois décompressée | rien |
 
 Presque toute cette taille vient de FFmpeg et de .NET à l'intérieur de l'application, ce qui

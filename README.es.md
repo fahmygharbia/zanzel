@@ -62,7 +62,7 @@ extra.
 
 | Archivo | Tamaño | Qué necesitas |
 |---|---|---|
-| `Zanzel-Setup-1.0.0-x64.msi` | **158,7 MB** (166.418.944 bytes) | nada: un archivo, doble clic |
+| `Zanzel-Setup-1.0.0-x64.msi` | **unos 159 MB** | nada: un archivo, doble clic |
 | versión portátil (carpeta) | parecido ya descomprimida | nada |
 
 Casi todo el tamaño es FFmpeg y .NET dentro de la aplicación, y por eso el usuario no instala

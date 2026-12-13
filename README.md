@@ -59,7 +59,7 @@ there before anywhere else on the machine. No winget, no Python, no separate set
 
 | File | Size | What you need |
 |---|---|---|
-| `Zanzel-Setup-1.0.0-x64.msi` | **158.7 MB** (166,418,944 bytes) | nothing: one file, double-click |
+| `Zanzel-Setup-1.0.0-x64.msi` | **about 159 MB** | nothing: one file, double-click |
 | portable folder build | about the same unpacked | nothing |
 
 Nearly all of that is FFmpeg and the .NET runtime inside the app, so the user installs nothing
