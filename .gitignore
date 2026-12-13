@@ -9,3 +9,6 @@ release/
 TestResults/
 .DS_Store
 *.log
+
+# Bundled Windows binaries (scripts/fetch-tools.sh downloads them)
+src/Zanzel.Api/tools-win/

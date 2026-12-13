@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Zanzel" Language="1033" Version="1.0.0"
+           Manufacturer="Fahmy Gharbia" UpgradeCode="B3E1C1B4-6C0E-4C6F-9A3B-1F2D3E4A5B60">
+    <Package Id="*" Description="Zanzel - download anything from any public link, organized by type."
+             Manufacturer="Fahmy Gharbia" Comments="Zanzel 1.0.0 (x64)"
+             InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <Icon Id="ZanzelIcon" SourceFile="../release/payload/app/app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ZanzelIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Zanzel is already installed." />
+    <Media Id="1" Cabinet="Zanzel.cab" EmbedCab="yes" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Zanzel">
+          <Component Id="cf38bc7ae8d66ea0354e2ad50" Guid="F38BC7AE-8D66-EA03-54E2-AD50C1880A5A">
+            <File Id="ff38bc7ae8d66ea0354e2ad50" Source="../release/payload/app/bin/FFMPEG-LICENSE.txt" Name="FFMPEG-LICENSE.txt" KeyPath="yes" />
+          </Component>
+          <Component Id="ce0c695de67f5f3df8f9d4855" Guid="E0C695DE-67F5-F3DF-8F9D-48559EC6B3BD">
+            <File Id="fe0c695de67f5f3df8f9d4855" Source="../release/payload/app/bin/avcodec-63.dll" Name="avcodec-63.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="ce16cf3c8df8d085834ff29e3" Guid="E16CF3C8-DF8D-0858-34FF-29E30B8E9271">
+            <File Id="fe16cf3c8df8d085834ff29e3" Source="../release/payload/app/bin/avfilter-12.dll" Name="avfilter-12.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="c73d67c78e55b29470d287377" Guid="73D67C78-E55B-2947-0D28-737727B1457F">
+            <File Id="f73d67c78e55b29470d287377" Source="../release/payload/app/bin/avformat-63.dll" Name="avformat-63.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="c419a198c90cd71388aa91282" Guid="419A198C-90CD-7138-8AA9-1282EABB6820">
+            <File Id="f419a198c90cd71388aa91282" Source="../release/payload/app/bin/avutil-61.dll" Name="avutil-61.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="c75952cada0a90d7d58f4378c" Guid="75952CAD-A0A9-0D7D-58F4-378C4E61F74E">
+            <File Id="f75952cada0a90d7d58f4378c" Source="../release/payload/app/bin/ffmpeg.exe" Name="ffmpeg.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="ce083cdbd0b47e6dbd7d04c6b" Guid="E083CDBD-0B47-E6DB-D7D0-4C6BFF4CC521">
+            <File Id="fe083cdbd0b47e6dbd7d04c6b" Source="../release/payload/app/bin/ffprobe.exe" Name="ffprobe.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="c13f89150fbf0069088a0473f" Guid="13F89150-FBF0-0690-88A0-473F88ECBC28">
+            <File Id="f13f89150fbf0069088a0473f" Source="../release/payload/app/bin/swresample-7.dll" Name="swresample-7.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="cee84ce384cec6f1ab3950509" Guid="EE84CE38-4CEC-6F1A-B395-050964C3C293">
+            <File Id="fee84ce384cec6f1ab3950509" Source="../release/payload/app/bin/swscale-10.dll" Name="swscale-10.dll" KeyPath="yes" />
+          </Component>
+          <Directory Id="APPDIR" Name="app">
+            <Component Id="c20d677be061efe1846421863" Guid="20D677BE-061E-FE18-4642-1863D560945D">
+              <File Id="f20d677be061efe1846421863" Source="../release/payload/app/Zanzel.Api.exe" Name="Zanzel.Api.exe" KeyPath="yes" />
+            </Component>
+            <Component Id="c8158020192a5512e5c3e672e" Guid="81580201-92A5-512E-5C3E-672E79FD2CFC">
+              <File Id="f8158020192a5512e5c3e672e" Source="../release/payload/app/app.ico" Name="app.ico" KeyPath="yes" />
+            </Component>
+            <Directory Id="WWWROOT" Name="wwwroot">
+              <Component Id="c8cf1c99e6b6df46a43df0cb7" Guid="8CF1C99E-6B6D-F46A-43DF-0CB7DB2BDB29">
+                <File Id="f8cf1c99e6b6df46a43df0cb7" Source="../release/payload/app/wwwroot/app.js" Name="app.js" KeyPath="yes" />
+              </Component>
+              <Component Id="c7f9c8266d4ce6e12dcc4109d" Guid="7F9C8266-D4CE-6E12-DCC4-109D4E98FC85">
+                <File Id="f7f9c8266d4ce6e12dcc4109d" Source="../release/payload/app/wwwroot/app.js.br" Name="app.js.br" KeyPath="yes" />
+              </Component>
+              <Component Id="ceb9d429e81fbe45414f91f44" Guid="EB9D429E-81FB-E454-14F9-1F44FFE3C478">
+                <File Id="feb9d429e81fbe45414f91f44" Source="../release/payload/app/wwwroot/app.js.gz" Name="app.js.gz" KeyPath="yes" />
+              </Component>
+              <Component Id="c232368b05e790a596236e733" Guid="232368B0-5E79-0A59-6236-E733EF3B3785">
+                <File Id="f232368b05e790a596236e733" Source="../release/payload/app/wwwroot/icon-128.png" Name="icon-128.png" KeyPath="yes" />
+              </Component>
+              <Component Id="c540d1e55d76a4e839998c9e2" Guid="540D1E55-D76A-4E83-9998-C9E28B5A7452">
+                <File Id="f540d1e55d76a4e839998c9e2" Source="../release/payload/app/wwwroot/icon-32.png" Name="icon-32.png" KeyPath="yes" />
+              </Component>
+              <Component Id="c00be58c2d7ee3a6f51f6d0bf" Guid="00BE58C2-D7EE-3A6F-51F6-D0BF182F7195">
+                <File Id="f00be58c2d7ee3a6f51f6d0bf" Source="../release/payload/app/wwwroot/index.html" Name="index.html" KeyPath="yes" />
+              </Component>
+              <Component Id="c8b8db7a9f1378f28208824e1" Guid="8B8DB7A9-F137-8F28-2088-24E179929607">
+                <File Id="f8b8db7a9f1378f28208824e1" Source="../release/payload/app/wwwroot/index.html.br" Name="index.html.br" KeyPath="yes" />
+              </Component>
+              <Component Id="c9e284e7264514737f1c92dd5" Guid="9E284E72-6451-4737-F1C9-2DD56285617B">
+                <File Id="f9e284e7264514737f1c92dd5" Source="../release/payload/app/wwwroot/index.html.gz" Name="index.html.gz" KeyPath="yes" />
+              </Component>
+              <Component Id="c0020bc22df5d1f8a060749c7" Guid="0020BC22-DF5D-1F8A-0607-49C7365CED2C">
+                <File Id="f0020bc22df5d1f8a060749c7" Source="../release/payload/app/wwwroot/styles.css" Name="styles.css" KeyPath="yes" />
+              </Component>
+              <Component Id="c5924138c8cc86f7424cba09c" Guid="5924138C-8CC8-6F74-24CB-A09C68B5E887">
+                <File Id="f5924138c8cc86f7424cba09c" Source="../release/payload/app/wwwroot/styles.css.br" Name="styles.css.br" KeyPath="yes" />
+              </Component>
+              <Component Id="ce171a2798ce96d14794f9cce" Guid="E171A279-8CE9-6D14-794F-9CCE33302F84">
+                <File Id="fe171a2798ce96d14794f9cce" Source="../release/payload/app/wwwroot/styles.css.gz" Name="styles.css.gz" KeyPath="yes" />
+              </Component>
+            </Directory>
+          </Directory>
+          <Directory Id="EXTDIR" Name="extension">
+            <Component Id="c5832d4f6194493de9d5e534f" Guid="5832D4F6-1944-93DE-9D5E-534F54448B57">
+              <File Id="f5832d4f6194493de9d5e534f" Source="../release/payload/extension/background.js" Name="background.js" KeyPath="yes" />
+            </Component>
+            <Component Id="c7e171d00900001e40d2cdaa5" Guid="7E171D00-9000-01E4-0D2C-DAA5871DE3D0">
+              <File Id="f7e171d00900001e40d2cdaa5" Source="../release/payload/extension/content.js" Name="content.js" KeyPath="yes" />
+            </Component>
+            <Component Id="ca1c3896678167f3866a9ca28" Guid="A1C38966-7816-7F38-66A9-CA28487B0F28">
+              <File Id="fa1c3896678167f3866a9ca28" Source="../release/payload/extension/manifest.json" Name="manifest.json" KeyPath="yes" />
+            </Component>
+            <Component Id="c2e2a5b340eaa1e2024c82ec7" Guid="2E2A5B34-0EAA-1E20-24C8-2EC75A8C377E">
+              <File Id="f2e2a5b340eaa1e2024c82ec7" Source="../release/payload/extension/popup.html" Name="popup.html" KeyPath="yes" />
+            </Component>
+            <Component Id="c45295d4e6532f4f1240f0dd4" Guid="45295D4E-6532-F4F1-240F-0DD49DCC5CBA">
+              <File Id="f45295d4e6532f4f1240f0dd4" Source="../release/payload/extension/popup.js" Name="popup.js" KeyPath="yes" />
+            </Component>
+            <Directory Id="EXTLOCALES" Name="_locales">
+              <Directory Id="EXTLOCALESAR" Name="ar">
+                <Component Id="c2e973c5a3b8a257bc31776fb" Guid="2E973C5A-3B8A-257B-C317-76FBC3D4AE70">
+                  <File Id="f2e973c5a3b8a257bc31776fb" Source="../release/payload/extension/_locales/ar/messages.json" Name="messages.json" KeyPath="yes" />
+                </Component>
+              </Directory>
+              <Directory Id="EXTLOCALESEN" Name="en">
+                <Component Id="c4049b21d0c76cd37f2d9d544" Guid="4049B21D-0C76-CD37-F2D9-D544F9D26D79">
+                  <File Id="f4049b21d0c76cd37f2d9d544" Source="../release/payload/extension/_locales/en/messages.json" Name="messages.json" KeyPath="yes" />
+                </Component>
+              </Directory>
+              <Directory Id="EXTLOCALESES" Name="es">
+                <Component Id="cb98fa813e681c3ded16f43e7" Guid="B98FA813-E681-C3DE-D16F-43E7E927D161">
+                  <File Id="fb98fa813e681c3ded16f43e7" Source="../release/payload/extension/_locales/es/messages.json" Name="messages.json" KeyPath="yes" />
+                </Component>
+              </Directory>
+              <Directory Id="EXTLOCALESFR" Name="fr">
+                <Component Id="c4d92a08d5e78efc58187a3cd" Guid="4D92A08D-5E78-EFC5-8187-A3CD842147DF">
+                  <File Id="f4d92a08d5e78efc58187a3cd" Source="../release/payload/extension/_locales/fr/messages.json" Name="messages.json" KeyPath="yes" />
+                </Component>
+              </Directory>
+            </Directory>
+            <Directory Id="EXTICONS" Name="icons">
+              <Component Id="c61bda81f9c2a01a0dd011a1f" Guid="61BDA81F-9C2A-01A0-DD01-1A1FE4CEBD90">
+                <File Id="f61bda81f9c2a01a0dd011a1f" Source="../release/payload/extension/icons/128.png" Name="128.png" KeyPath="yes" />
+              </Component>
+              <Component Id="c78fcb3ae93d4ff60758bc40e" Guid="78FCB3AE-93D4-FF60-758B-C40E995283BB">
+                <File Id="f78fcb3ae93d4ff60758bc40e" Source="../release/payload/extension/icons/16.png" Name="16.png" KeyPath="yes" />
+              </Component>
+              <Component Id="c71b7c0f650040423d661d580" Guid="71B7C0F6-5004-0423-D661-D5805B4E4302">
+                <File Id="f71b7c0f650040423d661d580" Source="../release/payload/extension/icons/32.png" Name="32.png" KeyPath="yes" />
+              </Component>
+              <Component Id="c93237c5cd3fbc0abba071827" Guid="93237C5C-D3FB-C0AB-BA07-18274578D911">
+                <File Id="f93237c5cd3fbc0abba071827" Source="../release/payload/extension/icons/48.png" Name="48.png" KeyPath="yes" />
+              </Component>
+            </Directory>
+          </Directory>
+          <Directory Id="DOCSDIR" Name="docs">
+            <Component Id="c2431b8e04ac20757cd059cc8" Guid="2431B8E0-4AC2-0757-CD05-9CC8FB0AC1B4">
+              <File Id="f2431b8e04ac20757cd059cc8" Source="../release/payload/docs/LICENSE" Name="LICENSE" KeyPath="yes" />
+            </Component>
+            <Component Id="cda753f9f6283ee2fe8455cbf" Guid="DA753F9F-6283-EE2F-E845-5CBFA1AE9B64">
+              <File Id="fda753f9f6283ee2fe8455cbf" Source="../release/payload/docs/README.md" Name="README.md" KeyPath="yes" />
+            </Component>
+            <Component Id="cbae1b813a09dd9dfeb5be8b5" Guid="BAE1B813-A09D-D9DF-EB5B-E8B50371BFEC">
+              <File Id="fbae1b813a09dd9dfeb5be8b5" Source="../release/payload/docs/TESTED.md" Name="TESTED.md" KeyPath="yes" />
+            </Component>
+            <Component Id="c51e498ae72286a3a9c5b2584" Guid="51E498AE-7228-6A3A-9C5B-25841EF652AD">
+              <File Id="f51e498ae72286a3a9c5b2584" Source="../release/payload/docs/THIRD-PARTY.md" Name="THIRD-PARTY.md" KeyPath="yes" />
+            </Component>
+            <Component Id="ca01e9c54fbffe77e1e1571c4" Guid="A01E9C54-FBFF-E77E-1E15-71C45BE46A25">
+              <File Id="fa01e9c54fbffe77e1e1571c4" Source="../release/payload/docs/install-shortcut.ps1" Name="install-shortcut.ps1" KeyPath="yes" />
+            </Component>
+            <Component Id="cd36c655d0b2e666318116d35" Guid="D36C655D-0B2E-6663-1811-6D3594383ED1">
+              <File Id="fd36c655d0b2e666318116d35" Source="../release/payload/docs/screenshot-ar.png" Name="screenshot-ar.png" KeyPath="yes" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="MENUFOLDER" Name="Zanzel">
+          <Component Id="MenuShortcut" Guid="DB7AE999-3A2A-7335-9407-F0904F30140B">
+            <Shortcut Id="MenuShortcutLink" Name="Zanzel" Description="Download anything from any public link"
+                      Target="[APPDIR]Zanzel.Api.exe" WorkingDirectory="APPDIR" Icon="ZanzelIcon" />
+            <RegistryValue Root="HKCU" Key="Software\Zanzel" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DesktopShortcut" Guid="AC120EBA-1E7A-DEA4-9F74-726F135BAD70">
+          <Shortcut Id="DesktopShortcutLink" Name="Zanzel" Description="Download anything from any public link"
+                    Target="[APPDIR]Zanzel.Api.exe" WorkingDirectory="APPDIR" Icon="ZanzelIcon" />
+          <RegistryValue Root="HKCU" Key="Software\Zanzel" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="Zanzel" Level="1" Display="expand">
+      <ComponentRef Id="c20d677be061efe1846421863" />
+      <ComponentRef Id="c8158020192a5512e5c3e672e" />
+      <ComponentRef Id="cf38bc7ae8d66ea0354e2ad50" />
+      <ComponentRef Id="ce0c695de67f5f3df8f9d4855" />
+      <ComponentRef Id="ce16cf3c8df8d085834ff29e3" />
+      <ComponentRef Id="c73d67c78e55b29470d287377" />
+      <ComponentRef Id="c419a198c90cd71388aa91282" />
+      <ComponentRef Id="c75952cada0a90d7d58f4378c" />
+      <ComponentRef Id="ce083cdbd0b47e6dbd7d04c6b" />
+      <ComponentRef Id="c13f89150fbf0069088a0473f" />
+      <ComponentRef Id="cee84ce384cec6f1ab3950509" />
+      <ComponentRef Id="c8cf1c99e6b6df46a43df0cb7" />
+      <ComponentRef Id="c7f9c8266d4ce6e12dcc4109d" />
+      <ComponentRef Id="ceb9d429e81fbe45414f91f44" />
+      <ComponentRef Id="c232368b05e790a596236e733" />
+      <ComponentRef Id="c540d1e55d76a4e839998c9e2" />
+      <ComponentRef Id="c00be58c2d7ee3a6f51f6d0bf" />
+      <ComponentRef Id="c8b8db7a9f1378f28208824e1" />
+      <ComponentRef Id="c9e284e7264514737f1c92dd5" />
+      <ComponentRef Id="c0020bc22df5d1f8a060749c7" />
+      <ComponentRef Id="c5924138c8cc86f7424cba09c" />
+      <ComponentRef Id="ce171a2798ce96d14794f9cce" />
+      <ComponentRef Id="c2431b8e04ac20757cd059cc8" />
+      <ComponentRef Id="cda753f9f6283ee2fe8455cbf" />
+      <ComponentRef Id="cbae1b813a09dd9dfeb5be8b5" />
+      <ComponentRef Id="c51e498ae72286a3a9c5b2584" />
+      <ComponentRef Id="ca01e9c54fbffe77e1e1571c4" />
+      <ComponentRef Id="cd36c655d0b2e666318116d35" />
+      <ComponentRef Id="c2e973c5a3b8a257bc31776fb" />
+      <ComponentRef Id="c4049b21d0c76cd37f2d9d544" />
+      <ComponentRef Id="cb98fa813e681c3ded16f43e7" />
+      <ComponentRef Id="c4d92a08d5e78efc58187a3cd" />
+      <ComponentRef Id="c5832d4f6194493de9d5e534f" />
+      <ComponentRef Id="c7e171d00900001e40d2cdaa5" />
+      <ComponentRef Id="c61bda81f9c2a01a0dd011a1f" />
+      <ComponentRef Id="c78fcb3ae93d4ff60758bc40e" />
+      <ComponentRef Id="c71b7c0f650040423d661d580" />
+      <ComponentRef Id="c93237c5cd3fbc0abba071827" />
+      <ComponentRef Id="ca1c3896678167f3866a9ca28" />
+      <ComponentRef Id="c2e2a5b340eaa1e2024c82ec7" />
+      <ComponentRef Id="c45295d4e6532f4f1240f0dd4" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="MenuShortcut" />
+    </Feature>
+  </Product>
+</Wix>

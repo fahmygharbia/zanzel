@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
+    <!-- Lets the Windows desktop build be cross-compiled from Linux. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Zanzel.Api</RootNamespace>
@@ -13,6 +15,20 @@
     <!-- Embedded in the exe: Explorer, the taskbar, the title bar and Alt-Tab all use it. -->
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <!-- The Windows face of Zanzel: a GUI subsystem binary (never a console window),
+         a WebView2 window with the app icon, a tray icon with Exit. -->
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DefineConstants>$(DefineConstants);ZANZEL_DESKTOP</DefineConstants>
+    <!-- WinForms cannot be trimmed, so the desktop build ships untrimmed. -->
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Zanzel.Core\Zanzel.Core.csproj" />

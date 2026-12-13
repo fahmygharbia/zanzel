@@ -1,3 +1,6 @@
+#if ZANZEL_DESKTOP
+using Zanzel.Api;
+#endif
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Zanzel.Core.Localization;
@@ -7,6 +10,10 @@ using Zanzel.Core.Services;
 var port = 8731;
 if (int.TryParse(Environment.GetEnvironmentVariable("ZANZEL_PORT"), out var configuredPort) && configuredPort is > 1024 and < 65536)
     port = configuredPort;
+
+// Nothing to configure before the first click: if the usual port is taken, take the next
+// free one, and if every candidate is busy let the OS hand us any free port.
+port = FindFreePort(port);
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -249,11 +256,16 @@ app.Lifetime.ApplicationStopping.Register(() =>
     try { queue.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(4)); } catch { }
 });
 
-PrintBanner(port, tools, settings);
-
 try
 {
+#if ZANZEL_DESKTOP
+    // The desktop build starts the service, then shows its own window instead of a tab.
+    app.StartAsync().GetAwaiter().GetResult();
+    var boundUrl = app.Urls.FirstOrDefault() ?? $"http://127.0.0.1:{port}";
+    DesktopHost.Run(app, boundUrl);
+#else
     app.Run();
+#endif
 }
 catch (IOException ex)
 {
@@ -270,26 +282,25 @@ static IResult Fail(ZanzelException ex)
 static IResult Fail500(Exception ex)
     => Results.Json(ApiError.Create("server_error", ex.Message), Json.ApiOptions, "application/json", 500);
 
-static void PrintBanner(int port, ToolLocator tools, SettingsStore settings)
+
+static int FindFreePort(int preferred)
 {
-    Console.WriteLine();
-    Console.WriteLine("  Zanzel 1.0  ·  download anything from any public link");
-    Console.WriteLine("  ------------------------------------");
-    Console.WriteLine($"  http://127.0.0.1:{port}");
-    Console.WriteLine($"  downloads : {settings.Current.ProjectFolder}");
-    Console.WriteLine($"  data      : {AppPaths.DataDir}");
-    Console.WriteLine($"  yt-dlp    : {tools.YtDlp ?? "NOT FOUND"}");
-    Console.WriteLine($"  ffmpeg    : {tools.Ffmpeg ?? "NOT FOUND"}");
-    if (tools.MissingTools().Count > 0)
+    for (var candidate = preferred; candidate < preferred + 20 && candidate < 65536; candidate++)
     {
-        Console.WriteLine();
-        Console.WriteLine("  Missing tools: " + string.Join(", ", tools.MissingTools()));
-        Console.WriteLine("  Windows:  winget install yt-dlp");
-        Console.WriteLine("            winget install Gyan.FFmpeg");
-        Console.WriteLine("  Then restart Zanzel.");
+        try
+        {
+            var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, candidate);
+            probe.Start();
+            probe.Stop();
+            return candidate;
+        }
+        catch
+        {
+            // Taken, try the next one.
+        }
     }
-    Console.WriteLine("  Press Ctrl+C to stop.");
-    Console.WriteLine();
+
+    return 0; // the OS picks a free port
 }
 
 public partial class Program { }
