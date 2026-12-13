@@ -166,5 +166,7 @@
   "label.file": "ملف",
   "mode.file": "الملف كما هو",
   "url.hint2": "فيديو، صوت، صور، PDF، ملفات مضغوطة، برامج، بودكاست - أي شيء له رابط.",
-  "settings.subtitleNames": "لغة الترجمة"
+  "settings.subtitleNames": "لغة الترجمة",
+  "job.copy": "نسخ",
+  "job.copied": "تم النسخ"
 }

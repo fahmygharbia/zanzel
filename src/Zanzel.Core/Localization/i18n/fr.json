@@ -166,5 +166,7 @@
   "label.file": "Fichier",
   "mode.file": "Fichier tel quel",
   "url.hint2": "Vidéo, audio, images, PDF, archives, installateurs, podcasts : tout ce qui a un lien.",
-  "settings.subtitleNames": "Langue des sous-titres"
+  "settings.subtitleNames": "Langue des sous-titres",
+  "job.copy": "Copier",
+  "job.copied": "Copié"
 }

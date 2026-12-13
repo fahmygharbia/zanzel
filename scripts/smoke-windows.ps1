@@ -302,6 +302,31 @@ try {
     Check "video download" $false $_.Exception.Message
 }
 
+# --- a name Windows forbids must be cleaned before the download, not after ---
+try {
+    $hostile = 'Zanzel | test : what? "quoted" <angle> *star* ' + ('long' * 40)
+    $hostileBody = @{ url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"; kind = "video"; maxHeight = 240; outputName = $hostile } | ConvertTo-Json
+    $hostileJob = Invoke-RestMethod -Uri "$baseUrl/api/jobs" -Method Post -ContentType "application/json" -Body $hostileBody -TimeoutSec 30
+    $hostileId = $hostileJob.jobs[0].id
+    $deadline = (Get-Date).AddSeconds(240)
+    $hostileFinal = $null
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        $hostileFinal = Invoke-RestMethod -Uri "$baseUrl/api/jobs/$hostileId" -TimeoutSec 10
+        if ($hostileFinal.status -in @("done", "failed", "canceled")) { break }
+    }
+    Check "a name with forbidden characters still downloads" ($hostileFinal.status -eq "done") ("status {0} error {1}" -f $hostileFinal.status, $hostileFinal.error)
+    if ($hostileFinal.status -eq "done") {
+        $savedName = Split-Path -Leaf $hostileFinal.filePath
+        $clean = $savedName -notmatch '[<>:"/\\|?*]'
+        Check "the saved name has no character Windows forbids" $clean $savedName
+        Check "the saved name is not over-long" ($savedName.Length -le 120) ("{0} characters" -f $savedName.Length)
+        Check "the file with the cleaned name exists" (Test-Path -LiteralPath $hostileFinal.filePath) $hostileFinal.filePath
+    }
+} catch {
+    Check "a name with forbidden characters still downloads" $false $_.Exception.Message
+}
+
 # --- shutdown the first run ---
 try { $process.CloseMainWindow() | Out-Null } catch { }
 Start-Sleep -Seconds 2

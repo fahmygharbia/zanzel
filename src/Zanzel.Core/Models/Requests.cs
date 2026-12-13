@@ -25,6 +25,8 @@ public sealed class CreateJobsRequest
     /// <summary>For a plain file: what the server said it is.</summary>
     public string? ContentType { get; set; }
     public string? Title { get; set; }
+    /// <summary>What the user wants the file called. Sanitised before it reaches the disk.</summary>
+    public string? OutputName { get; set; }
     public string? PlaylistTitle { get; set; }
 }
 

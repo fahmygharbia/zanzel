@@ -46,7 +46,10 @@ public sealed class JobService
         }
         else
         {
-            jobs.Add(Build(request, kind, request.Url, request.Title ?? "", null, null));
+            var single = Build(request, kind, request.Url, request.Title ?? "", null, null);
+            if (!string.IsNullOrWhiteSpace(request.OutputName))
+                single.OutputName = FileNameSanitizer.Sanitize(request.OutputName, 100);
+            jobs.Add(single);
         }
 
         return jobs;

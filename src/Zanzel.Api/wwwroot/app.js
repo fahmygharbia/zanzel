@@ -732,6 +732,18 @@ function updateJobNode(node, job) {
   if (job.error) {
     parts.error.hidden = false;
     parts.error.textContent = errorText({ code: job.errorCode, message: job.error });
+    // The real reason is worth being able to paste somewhere.
+    const copy = el('button', 'btn tiny');
+    copy.type = 'button';
+    copy.textContent = t('job.copy');
+    copy.addEventListener('click', async () => {
+      const text = (job.errorCode ? job.errorCode + ': ' : '') + (job.error || '');
+      try { await navigator.clipboard.writeText(text); copy.textContent = t('job.copied'); }
+      catch { copy.textContent = t('job.copy'); }
+      setTimeout(() => { copy.textContent = t('job.copy'); }, 1500);
+    });
+    parts.error.appendChild(document.createTextNode(' '));
+    parts.error.appendChild(copy);
   } else {
     parts.error.hidden = true;
   }

@@ -166,5 +166,7 @@
   "label.file": "File",
   "mode.file": "File as it is",
   "url.hint2": "Video, audio, images, PDFs, archives, installers, podcasts - anything with a link.",
-  "settings.subtitleNames": "Subtitle language"
+  "settings.subtitleNames": "Subtitle language",
+  "job.copy": "Copy",
+  "job.copied": "Copied"
 }
