@@ -1,3 +1,10 @@
+<p align="center">
+  <b>English</b> ·
+  <a href="README.ar.md">العربية</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
+
 # Zanzel
 
 **English** · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md)
@@ -146,6 +153,13 @@ No account, no telemetry, no analytics, no crash reporting, no server of ours. R
 Zanzel's own code is **MIT** ([LICENSE](LICENSE)). The bundled components keep their own
 licenses; [THIRD-PARTY.md](THIRD-PARTY.md) names every one, its version, its license and where
 its source is published.
+
+## Documents
+
+Every document that a person reads has the four languages, with the language bar at the top of each:
+the README, [what was tested](TESTED.md), [privacy](PRIVACY.md) and [third-party components](THIRD-PARTY.md).
+
+How the code is built is written for developers, in English: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Repository layout
 

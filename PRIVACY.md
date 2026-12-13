@@ -1,3 +1,10 @@
+<p align="center">
+  <b>English</b> ·
+  <a href="PRIVACY.ar.md">العربية</a> ·
+  <a href="PRIVACY.es.md">Español</a> ·
+  <a href="PRIVACY.fr.md">Français</a>
+</p>
+
 # Privacy
 
 Zanzel runs on your computer. It has no account, no sign-in, no telemetry, no analytics

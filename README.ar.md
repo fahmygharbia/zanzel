@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="README.md">English</a> ·
+  <b>العربية</b> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
+
 # زانزل (Zanzel)
 
 [English](README.md) · **العربية** · [Español](README.es.md) · [Français](README.fr.md)

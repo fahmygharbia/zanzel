@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.ar.md">العربية</a> ·
+  <a href="README.es.md">Español</a> ·
+  <b>Français</b>
+</p>
+
 # Zanzel
 
 [English](README.md) · [العربية](README.ar.md) · [Español](README.es.md) · **Français**

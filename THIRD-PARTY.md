@@ -1,3 +1,10 @@
+<p align="center">
+  <b>English</b> ·
+  <a href="THIRD-PARTY.ar.md">العربية</a> ·
+  <a href="THIRD-PARTY.es.md">Español</a> ·
+  <a href="THIRD-PARTY.fr.md">Français</a>
+</p>
+
 # Third-party components in Zanzel
 
 Zanzel's own source code is MIT licensed (see `LICENSE`). The Windows installer also
