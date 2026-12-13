@@ -14,8 +14,10 @@ public sealed class Localizer
     private readonly Dictionary<string, Dictionary<string, string>> _cache = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
 
+    /// <summary>Languages in the order the app falls back through when the system language is not one of ours.</summary>
     public static readonly string[] PreferredOrder = { "ar", "en", "es", "fr" };
 
+    /// <summary>The languages the app can speak, read from the files shipped beside it.</summary>
     public List<LanguageInfo> Available()
     {
         var codes = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -58,6 +60,7 @@ public sealed class Localizer
             .ToList();
     }
 
+    /// <summary>One job by id, or null when it is gone.</summary>
     public Dictionary<string, string> Get(string? language)
     {
         var code = Normalize(language);
@@ -72,6 +75,7 @@ public sealed class Localizer
         }
     }
 
+    /// <summary>Repairs settings that arrived from a file or a request: unknown values fall back to defaults.</summary>
     public static string Normalize(string? language)
     {
         if (string.IsNullOrWhiteSpace(language)) return "en";
@@ -136,7 +140,10 @@ public sealed class Localizer
 
 public sealed class LanguageInfo
 {
+    /// <summary>Language code, as the files are named.</summary>
     public string Code { get; set; } = "";
+    /// <summary>The language name written in that language.</summary>
     public string Name { get; set; } = "";
+    /// <summary>Text direction: rtl for Arabic, ltr for the rest.</summary>
     public string Dir { get; set; } = "ltr";
 }

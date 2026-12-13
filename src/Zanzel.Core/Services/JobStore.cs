@@ -7,6 +7,7 @@ public sealed class JobStore
 {
     private readonly object _gate = new();
 
+    /// <summary>Reads the saved queue from disk, tolerating a file from an older version.</summary>
     public List<DownloadJob> Load()
     {
         try
@@ -43,6 +44,7 @@ public sealed class JobStore
         }
     }
 
+    /// <summary>Writes the queue to disk so a restart does not lose it.</summary>
     public void Save(IEnumerable<DownloadJob> jobs)
     {
         lock (_gate)

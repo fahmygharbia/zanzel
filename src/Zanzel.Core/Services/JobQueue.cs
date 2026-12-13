@@ -47,10 +47,14 @@ public sealed class JobQueue : IAsyncDisposable
         settings.Changed += next => AdjustConcurrency(next.Concurrency);
     }
 
+    /// <summary>Jobs running right now.</summary>
     public int ActiveCount => _jobs.Values.Count(j => j.Status == JobStatus.running);
+    /// <summary>Jobs waiting for a slot.</summary>
     public int QueuedCount => _jobs.Values.Count(j => j.Status == JobStatus.queued);
+    /// <summary>Jobs paused by the person.</summary>
     public int PausedCount => _jobs.Values.Count(j => j.Status == JobStatus.paused);
 
+    /// <summary>Begins watching the queue; called once at startup.</summary>
     public void Start()
     {
         if (_started) return;
@@ -139,6 +143,7 @@ public sealed class JobQueue : IAsyncDisposable
         }
     }
 
+    /// <summary>Adds one job to the queue and starts it when a slot is free.</summary>
     public void Enqueue(DownloadJob job)
     {
         if (job.StartAt is { } startAt && startAt > DateTimeOffset.Now.AddSeconds(2))
@@ -171,17 +176,21 @@ public sealed class JobQueue : IAsyncDisposable
         }
     }
 
+    /// <summary>Puts jobs in line and starts as many as the concurrency setting allows.</summary>
     public void EnqueueMany(IEnumerable<DownloadJob> jobs)
     {
         foreach (var job in jobs) Enqueue(job);
     }
 
+    /// <summary>One job by id, or null when it is gone.</summary>
     public DownloadJob? Get(string id) => _jobs.TryGetValue(id, out var job) ? job : null;
 
+    /// <summary>Every job, newest first, as the window sees them.</summary>
     public IReadOnlyList<DownloadJob> Snapshot() => _jobs.Values
         .OrderByDescending(j => j.CreatedAt)
         .ToList();
 
+    /// <summary>Stops a job and deletes what it wrote.</summary>
     public bool Cancel(string id)
     {
         if (!_jobs.TryGetValue(id, out var job)) return false;
@@ -235,6 +244,7 @@ public sealed class JobQueue : IAsyncDisposable
     /// <summary>Queues a paused, failed or canceled job again. Partial files are reused.</summary>
     public DownloadJob? Resume(string id) => Retry(id);
 
+    /// <summary>Puts a failed job back in line with its original options.</summary>
     public DownloadJob? Retry(string id)
     {
         if (!_jobs.TryGetValue(id, out var job)) return null;
@@ -261,6 +271,7 @@ public sealed class JobQueue : IAsyncDisposable
         return job;
     }
 
+    /// <summary>Drops every finished job from the list and returns how many went.</summary>
     public int ClearFinished()
     {
         var removed = 0;
@@ -272,6 +283,7 @@ public sealed class JobQueue : IAsyncDisposable
         return removed;
     }
 
+    /// <summary>Drops a job from the list, deleting its file when asked.</summary>
     public void Remove(string id)
     {
         if (_running.ContainsKey(id)) return;
@@ -315,6 +327,7 @@ public sealed class JobQueue : IAsyncDisposable
         _store.Save(Snapshot());
     }
 
+    /// <summary>Stops everything cleanly on shutdown: no job is left half-written.</summary>
     public async ValueTask DisposeAsync()
     {
         try { _shutdown.Cancel(); } catch { }

@@ -13,6 +13,7 @@ public sealed class FfmpegService
 
     public FfmpegService(ToolLocator tools) => _tools = tools;
 
+    /// <summary>Reads a finished file with ffprobe: duration, streams, size.</summary>
     public async Task<MediaProbe?> ProbeAsync(string path, CancellationToken ct)
     {
         if (!_tools.FfmpegReady || !File.Exists(path)) return null;
@@ -65,6 +66,7 @@ public sealed class FfmpegService
         }
     }
 
+    /// <summary>Constant-rate factor for a compression level: lower keeps more detail.</summary>
     public static int CrfFor(CompressQuality quality) => quality switch
     {
         CompressQuality.high => 20,
@@ -72,6 +74,7 @@ public sealed class FfmpegService
         _ => 24
     };
 
+    /// <summary>Audio bitrate for a compression level.</summary>
     public static string AudioBitrateFor(CompressQuality quality) => quality switch
     {
         CompressQuality.high => "192k",
@@ -308,6 +311,7 @@ public sealed class FfmpegService
         _ => "libmp3lame"
     };
 
+    /// <summary>A path that does not collide with a file already on disk.</summary>
     public static string UniquePath(string path)
     {
         if (!File.Exists(path)) return path;

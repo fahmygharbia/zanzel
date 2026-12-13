@@ -11,8 +11,10 @@ public static class StartupLog
     private const long MaxBytes = 2 * 1024 * 1024;
     private static readonly object Gate = new();
 
+    /// <summary>Folder to open, when no job was named.</summary>
     public static string Path => AppPaths.LogFile;
 
+    /// <summary>Appends one line to the log next to the data folder. Never throws, never blocks the app.</summary>
     public static void Write(string message)
     {
         try
@@ -35,6 +37,7 @@ public static class StartupLog
         }
     }
 
+    /// <summary>Appends one line to the log next to the data folder. Never throws, never blocks the app.</summary>
     public static void Write(string message, Exception ex)
         => Write($"{message} -> {ex.GetType().Name} 0x{ex.HResult:X8}: {ex.Message}");
 

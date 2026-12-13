@@ -3,6 +3,7 @@ namespace Zanzel.Core.Services;
 /// <summary>Where the app keeps its data and where downloads land by default.</summary>
 public static class AppPaths
 {
+    /// <summary>True when running on Windows, where the window and the installer exist.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
 
     /// <summary>Folder holding the running app (bin folder when run from source).</summary>
@@ -24,8 +25,11 @@ public static class AppPaths
         }
     }
 
+    /// <summary>The settings file inside the data folder.</summary>
     public static string SettingsFile => Path.Combine(DataDir, "settings.json");
+    /// <summary>The saved queue inside the data folder.</summary>
     public static string JobsFile => Path.Combine(DataDir, "jobs.json");
+    /// <summary>The plain-text log, the only evidence when the app misbehaves on someone else's machine.</summary>
     public static string LogFile => Path.Combine(DataDir, "zanzel.log");
 
     public static string DefaultDownloadFolder
@@ -38,6 +42,7 @@ public static class AppPaths
         }
     }
 
+    /// <summary>Creates the data folder before anything writes into it.</summary>
     public static void EnsureDataDir()
     {
         Directory.CreateDirectory(DataDir);

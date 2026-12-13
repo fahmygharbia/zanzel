@@ -7,6 +7,7 @@ namespace Zanzel.Core.Services;
 /// <summary>An error with a stable code the UI can translate.</summary>
 public sealed class ZanzelException : Exception
 {
+    /// <summary>Builds the error payload the window reads: a code it can translate and a sentence it can show.</summary>
     public ZanzelException(JobErrorCode code, string message, string? detail = null) : base(message)
     {
         Code = code;
@@ -18,6 +19,7 @@ public sealed class ZanzelException : Exception
 
     /// <summary>The same reason as the name that travels over the API.</summary>
     public string CodeName => Code.ToString();
+    /// <summary>Tool output behind the error, when there is any.</summary>
     public string? Detail { get; }
 }
 
@@ -28,6 +30,7 @@ public sealed class InspectCache
     private readonly object _gate = new();
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(15);
 
+    /// <summary>One job by id, or null when it is gone.</summary>
     public MediaInfo? Get(string url)
     {
         lock (_gate)
@@ -37,6 +40,7 @@ public sealed class InspectCache
         }
     }
 
+    /// <summary>Remembers an inspect result so a later request does not hit the network again.</summary>
     public void Set(string url, MediaInfo info)
     {
         lock (_gate)
@@ -54,8 +58,10 @@ public sealed class InspectCache
 /// <summary>Inspects URLs and builds yt-dlp command lines.</summary>
 public sealed class YtDlpService
 {
+    /// <summary>The line format the runner parses; kept next to the parser so the two cannot drift.</summary>
     public const string ProgressTemplate = YtDlpArguments.ProgressTemplate;
 
+    /// <summary>Prefix yt-dlp prints in front of the finished file's path.</summary>
     public const string FileMarker = YtDlpArguments.FileMarker;
 
     private readonly ToolLocator _tools;

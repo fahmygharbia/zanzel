@@ -16,6 +16,7 @@ public static class Json
         TypeInfoResolver = ZanzelJsonContext.Default
     };
 
+    /// <summary>Options for files written for a person to read, such as the saved queue.</summary>
     public static readonly JsonSerializerOptions Pretty = new(Options) { WriteIndented = true };
 
     /// <summary>Options for <c>Results.Json</c>, which does not read the HTTP JSON options.</summary>

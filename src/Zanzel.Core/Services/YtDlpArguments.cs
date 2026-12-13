@@ -26,6 +26,7 @@ public sealed class YtDlpArguments
     /// <summary>yt-dlp prints this marker in front of the finished file's path.</summary>
     public const string FileMarker = "ZANZEL_FILE:";
 
+    /// <summary>Ignore the section and fetch the whole file, used when a site refuses a ranged download.</summary>
     public List<string> BuildDownloadArgs(DownloadJob job, AppSettingsModel s, string outputDir, bool forceFullDownload = false)
     {
         var a = new List<string>
@@ -115,6 +116,7 @@ public sealed class YtDlpArguments
         return a;
     }
 
+    /// <summary>Seconds as hh:mm:ss(.mmm), the form ffmpeg and yt-dlp both accept.</summary>
     public static string Hms(double seconds)
     {
         if (seconds < 0) seconds = 0;
@@ -122,6 +124,7 @@ public sealed class YtDlpArguments
         return $"{(int)span.TotalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
     }
 
+    /// <summary>The yt-dlp format expression for this job: a chosen format, a height ceiling, or the best there is.</summary>
     public string VideoSelector(DownloadJob job)
     {
         if (!string.IsNullOrEmpty(job.FormatId))
@@ -169,6 +172,7 @@ public sealed class YtDlpArguments
         return folder + "%(title).120B [%(id)s]" + quality + suffix + ".%(ext)s";
     }
 
+        /// <summary>Adds proxy, cookie and rate options that apply to every yt-dlp call.</summary>
         public static void AddNetworkArgs(List<string> args, AppSettingsModel s)
     {
         if (!string.IsNullOrWhiteSpace(s.Proxy))

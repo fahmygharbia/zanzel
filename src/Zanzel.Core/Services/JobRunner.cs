@@ -26,6 +26,7 @@ public sealed class JobRunner
         _direct = direct;
     }
 
+    /// <summary>Runs a program to completion, capturing its output, with cancellation that kills the whole process tree.</summary>
     public async Task RunAsync(DownloadJob job, CancellationToken ct)
     {
         var settings = _settings.Current;

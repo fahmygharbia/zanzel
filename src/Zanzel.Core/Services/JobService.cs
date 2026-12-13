@@ -5,8 +5,10 @@ namespace Zanzel.Core.Services;
 /// <summary>Turns an API request into the jobs that should run.</summary>
 public sealed class JobService
 {
+    /// <summary>Ceiling on how many files one request may create, so a huge playlist cannot be queued by accident.</summary>
     public const int MaxItemsPerRequest = 500;
 
+    /// <summary>Validates a request and turns it into the jobs the queue will run.</summary>
     public List<DownloadJob> Create(CreateJobsRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Url))

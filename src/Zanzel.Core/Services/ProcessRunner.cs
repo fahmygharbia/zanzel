@@ -5,6 +5,7 @@ namespace Zanzel.Core.Services;
 
 public sealed record ProcessResult(int ExitCode, string StdOut, string StdErr, bool Canceled)
 {
+    /// <summary>The last few lines of the tool's error output, which is what a person needs to see.</summary>
     public string ErrorTail(int lines = 6)
     {
         var all = (StdErr + "\n" + StdOut)
@@ -23,6 +24,7 @@ public sealed record ProcessResult(int ExitCode, string StdOut, string StdErr, b
 /// </summary>
 public static class ProcessRunner
 {
+    /// <summary>Runs a program to completion, capturing its output, with cancellation that kills the whole process tree.</summary>
     public static async Task<ProcessResult> RunAsync(
         string fileName,
         IEnumerable<string> arguments,
@@ -97,6 +99,7 @@ public static class ProcessRunner
         }
     }
 
+    /// <summary>Kills a process and everything it started, so a canceled download leaves nothing running.</summary>
     public static void KillTree(Process process)
     {
         try

@@ -18,13 +18,19 @@ public sealed class ToolLocator
         Refresh();
     }
 
+    /// <summary>Path to the yt-dlp that will be used, or null when none was found.</summary>
     public string? YtDlp { get; private set; }
+    /// <summary>Path to the ffmpeg that will be used, or null when none was found.</summary>
     public string? Ffmpeg { get; private set; }
+    /// <summary>Path to the ffprobe that will be used, or null when none was found.</summary>
     public string? Ffprobe { get; private set; }
 
+    /// <summary>True when yt-dlp was found and can be run.</summary>
     public bool YtDlpReady => !string.IsNullOrEmpty(YtDlp);
+    /// <summary>True when both ffmpeg and ffprobe were found.</summary>
     public bool FfmpegReady => !string.IsNullOrEmpty(Ffmpeg) && !string.IsNullOrEmpty(Ffprobe);
 
+    /// <summary>Looks for the tools again, after the person changed a path in settings.</summary>
     public void Refresh()
     {
         var s = _settings.Current;
@@ -43,6 +49,7 @@ public sealed class ToolLocator
     /// <summary>yt-dlp needs a JavaScript runtime to work out YouTube's formats.</summary>
     public string? JsRuntime { get; private set; }
 
+    /// <summary>Tools the app could not find; empty means everything it needs is there.</summary>
     public List<string> MissingTools()
     {
         var missing = new List<string>();
@@ -51,9 +58,11 @@ public sealed class ToolLocator
         return missing;
     }
 
+    /// <summary>Adds the platform's extension to a tool name.</summary>
     public static string ExecutableName(string name)
         => OperatingSystem.IsWindows() ? name + ".exe" : name;
 
+    /// <summary>Finds a tool: the configured path first, then the copy shipped with the app, then the system.</summary>
     public static string? Resolve(string? configured, string name)
     {
         var exe = ExecutableName(name);

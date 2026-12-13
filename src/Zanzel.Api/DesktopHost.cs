@@ -31,6 +31,7 @@ internal static class DesktopHost
         return !created;
     }
 
+    /// <summary>Starts the window and blocks until it closes, then stops the service with it.</summary>
     public static void Run(WebApplication app, string url)
     {
         var apartment = Thread.CurrentThread.GetApartmentState();

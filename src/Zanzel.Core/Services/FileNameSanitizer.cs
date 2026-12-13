@@ -16,6 +16,7 @@ public static class FileNameSanitizer
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
     };
 
+    /// <summary>Longest name to produce; Windows refuses paths beyond its limit.</summary>
     public static string Sanitize(string? name, int maxLength = 120)
     {
         if (string.IsNullOrWhiteSpace(name)) return "download";

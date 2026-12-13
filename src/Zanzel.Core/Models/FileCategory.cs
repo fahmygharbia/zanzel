@@ -14,6 +14,7 @@ public enum FileCategory
 /// <summary>Works out a category from a file name or a content type.</summary>
 public static class Categories
 {
+    /// <summary>Every category, in the order the window lists them.</summary>
     public static readonly FileCategory[] All =
     {
         FileCategory.video, FileCategory.audio, FileCategory.image,
@@ -75,6 +76,7 @@ public static class Categories
         ["application/octet-stream"] = FileCategory.other
     };
 
+    /// <summary>Category from a file name or a URL path.</summary>
     public static FileCategory FromFileName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return FileCategory.other;
@@ -84,6 +86,7 @@ public static class Categories
             : FileCategory.other;
     }
 
+    /// <summary>Category from the content type the server sent.</summary>
     public static FileCategory FromContentType(string? contentType)
     {
         if (string.IsNullOrWhiteSpace(contentType)) return FileCategory.other;

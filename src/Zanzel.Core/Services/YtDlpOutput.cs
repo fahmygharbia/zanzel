@@ -11,6 +11,7 @@ namespace Zanzel.Core.Services;
 /// </summary>
 public static class YtDlpOutput
 {
+    /// <summary>Reads yt-dlp's JSON for one link into a MediaInfo: video, playlist or nothing usable.</summary>
     public static MediaInfo ParseJson(string json, string url)
     {
         using var doc = JsonDocument.Parse(json);
@@ -159,6 +160,7 @@ public static class YtDlpOutput
         return sb.ToString();
     }
 
+    /// <summary>Bytes as a short human string such as "19.5 MB".</summary>
     public static string FormatBytes(long bytes)
     {
         string[] units = { "B", "KB", "MB", "GB" };
@@ -194,6 +196,7 @@ public static class YtDlpOutput
         => string.IsNullOrWhiteSpace(value) ? null : value.Length <= max ? value : value[..max] + "…";
 
 
+    /// <summary>Reads yt-dlp's failure text and returns the code the window translates plus a sentence.</summary>
     public static (JobErrorCode Code, string Message) MapError(string output)
     {
         var text = output ?? "";

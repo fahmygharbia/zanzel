@@ -21,6 +21,7 @@ public sealed class SettingsStore
     /// <summary>Raised after settings are replaced, so the tool locator can refresh.</summary>
     public event Action<AppSettingsModel>? Changed;
 
+    /// <summary>Reads the saved queue from disk, tolerating a file from an older version.</summary>
     public AppSettingsModel Load()
     {
         AppSettingsModel model;
@@ -46,6 +47,7 @@ public sealed class SettingsStore
         return model;
     }
 
+    /// <summary>Writes the queue to disk so a restart does not lose it.</summary>
     public AppSettingsModel Save(AppSettingsModel incoming)
     {
         incoming.Normalize();
@@ -58,6 +60,7 @@ public sealed class SettingsStore
         return incoming;
     }
 
+    /// <summary>Changes settings and keeps them valid, saving on the way out.</summary>
     public AppSettingsModel Update(Action<AppSettingsModel> mutate)
     {
         var copy = System.Text.Json.JsonSerializer.Deserialize(
@@ -77,30 +80,48 @@ public sealed class AppSettingsModel
     public Dictionary<string, string> CategoryFolders { get; set; } = new();
     /// <summary>"auto" follows the operating system, otherwise "dark" or "light".</summary>
     public string Theme { get; set; } = "auto";
+    /// <summary>How many downloads run at once.</summary>
     public int Concurrency { get; set; } = 2;
+    /// <summary>Quality new downloads start with.</summary>
     public string DefaultQuality { get; set; } = "best";
+    /// <summary>Audio container new downloads start with.</summary>
     public string DefaultAudioFormat { get; set; } = "mp3";
+    /// <summary>Compression level new downloads start with.</summary>
     public string DefaultCompressQuality { get; set; } = "balanced";
+    /// <summary>Keep the original file next to the compressed one.</summary>
     public bool KeepOriginalAfterCompress { get; set; }
+    /// <summary>Re-encode the cut instead of copying the stream, for a cut that lands exactly.</summary>
     public bool PreciseCut { get; set; }
+    /// <summary>Browser to read cookies from, for sites that need a sign-in.</summary>
     public string CookiesFromBrowser { get; set; } = "";
+    /// <summary>Path to yt-dlp, when the person pointed at their own copy.</summary>
     public string YtDlpPath { get; set; } = "";
+    /// <summary>Path to ffmpeg, when the person pointed at their own copy.</summary>
     public string FfmpegPath { get; set; } = "";
+    /// <summary>Path to ffprobe, when the person pointed at their own copy.</summary>
     public string FfprobePath { get; set; } = "";
+    /// <summary>Language code the window speaks.</summary>
     public string Language { get; set; } = "ar";
+    /// <summary>How many pieces of one download are fetched at once.</summary>
     public int FragmentConcurrency { get; set; } = 4;
+    /// <summary>Proxy address, when the network needs one.</summary>
     public string Proxy { get; set; } = "";
+    /// <summary>Whether to open the folder when a download finishes.</summary>
     public bool OpenFolderWhenDone { get; set; }
     /// <summary>Download speed cap in KB/s. 0 means no limit.</summary>
     public int SpeedLimitKbps { get; set; }
     /// <summary>Subtitle languages to fetch, such as "ar" or "ar,en". Empty turns subtitles off.</summary>
     public string SubtitleLanguage { get; set; } = "";
+    /// <summary>Embed the subtitles into the file rather than saving them beside it.</summary>
     public bool EmbedSubtitles { get; set; } = true;
     /// <summary>Put each site's downloads in its own subfolder.</summary>
     public bool OrganizeFolders { get; set; } = true;
+    /// <summary>Whether to offer a download when a link is copied.</summary>
     public bool WatchClipboard { get; set; }
+    /// <summary>Whether to show a notification when a download finishes.</summary>
     public bool NotifyOnFinish { get; set; } = true;
 
+    /// <summary>Repairs settings that arrived from a file or a request: unknown values fall back to defaults.</summary>
     public void Normalize()
     {
         // Older settings files only had DownloadFolder, which ApplyDto maps into ProjectFolder.
@@ -146,6 +167,7 @@ public sealed class AppSettingsModel
         return Path.Combine(ProjectFolder, Categories.FolderName(category));
     }
 
+    /// <summary>The settings as the window reads them.</summary>
     public SettingsDto ToDto() => new()
     {
         ProjectFolder = ProjectFolder,
@@ -174,6 +196,7 @@ public sealed class AppSettingsModel
         NotifyOnFinish = NotifyOnFinish
     };
 
+    /// <summary>Takes settings from the window, keeping anything missing or invalid at its previous value.</summary>
     public void ApplyDto(SettingsDto dto)
     {
         ProjectFolder = string.IsNullOrWhiteSpace(dto.ProjectFolder) ? dto.DownloadFolder : dto.ProjectFolder;

@@ -86,6 +86,7 @@ public sealed class FeedReader
         return info.Entries.Count == 0 ? null : info;
     }
 
+    /// <summary>True when a response looks like an RSS or Atom feed rather than a media page.</summary>
     public static bool LooksLikeFeed(string? head, string? contentType, string url)
     {
         if (string.IsNullOrWhiteSpace(head)) return false;
@@ -121,6 +122,7 @@ public sealed class FeedReader
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
+    /// <summary>Turns feed XML into the same MediaInfo shape yt-dlp answers with, so the window needs one code path.</summary>
     public static MediaInfo Parse(string xml, string url)
     {
         var info = new MediaInfo

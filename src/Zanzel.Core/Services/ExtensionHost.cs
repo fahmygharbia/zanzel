@@ -3,6 +3,7 @@ namespace Zanzel.Core.Services;
 /// <summary>A browser on this machine that can load the unpacked extension.</summary>
 public sealed record ExtensionBrowser(string Id, string Name, string? Path)
 {
+    /// <summary>True when this browser was found on the machine.</summary>
     public bool Found => !string.IsNullOrEmpty(Path);
 }
 
@@ -14,12 +15,15 @@ public sealed record ExtensionBrowser(string Id, string Name, string? Path)
 /// </summary>
 public static class ExtensionHost
 {
+    /// <summary>Folder holding the unpacked extension that ships beside the app.</summary>
     public static string Folder => Path.Combine(AppPaths.AppDir, "extension");
 
+    /// <summary>True when that folder really contains a manifest, not just exists.</summary>
     public static bool FolderReady => File.Exists(Path.Combine(Folder, "manifest.json"));
 
     private static string StateFile => Path.Combine(AppPaths.DataDir, "extension-state.txt");
 
+    /// <summary>When the extension last called in, and which browser it was, if ever.</summary>
     public static (DateTimeOffset? LastSeen, string? Browser) ReadState()
     {
         try
@@ -36,6 +40,7 @@ public static class ExtensionHost
         }
     }
 
+    /// <summary>Records that the extension is installed here and alive.</summary>
     public static void RecordPing(string? browser)
     {
         try
@@ -50,6 +55,7 @@ public static class ExtensionHost
         }
     }
 
+    /// <summary>The browsers on this machine that can load the extension, and whether each was found.</summary>
     public static IReadOnlyList<ExtensionBrowser> Browsers()
     {
         var list = new List<ExtensionBrowser>();

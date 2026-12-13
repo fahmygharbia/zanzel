@@ -35,6 +35,7 @@ public static class Shell
         }
     }
 
+    /// <summary>Opens a link in the person's default browser.</summary>
     public static void OpenUrl(string url)
     {
         try
