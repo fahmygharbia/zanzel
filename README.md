@@ -1,218 +1,134 @@
 # Zanzel
 
-Zanzel برنامج تنزيل محلي: انسخ أي رابط عام — فيديو، صوت، صورة، مستند، ملف مضغوط، برنامج —
-والبرنامج ينزّله ويرتّبه في مجلد نوعه. يعمل على جهازك بالكامل: الخدمة تستمع على `127.0.0.1`
-فقط، ولا يُرسل شيء إلى أي سيرفر.
+**English** · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-وإن كان الرابط فيديو أو قائمة تشغيل، تحصل على المزيد: أي جودة متاحة، مقطع محدد بالدقيقة
-والثانية، صوت فقط، عناصر مختارة من قائمة تشغيل، ضغط بعد التنزيل، وإيقاف واستكمال.
+A downloader for Windows that takes any public link — video, audio, image, document, archive,
+installer — downloads it, and files it into a folder for its type. It runs entirely on your
+machine: a local service on `127.0.0.1`, a window of its own, and a Chrome/Edge extension.
+Nothing is sent to any server of ours, because there is none.
 
-![الواجهة](docs/screenshot-ar.png)
+![The Zanzel window](docs/screenshot-ar.png)
 
----
+## Install on Windows
 
-## التثبيت على Windows (ملف واحد)
+1. Download **`Zanzel-Setup-1.0.0-x64.msi`** and double-click it.
+2. Windows may warn first: "Windows protected your PC". Choose **More info**, then
+   **Run anyway**. That is because the file is not signed with a code-signing certificate
+   yet, not because of anything in the app.
+3. The installer puts Zanzel in `C:\Program Files\Zanzel`, adds a **Zanzel** shortcut to the
+   Desktop and the Start menu, and registers itself in **Add or remove programs**.
 
-1. نزّل **`Zanzel-Setup-1.0.0-x64.msi`** واضغط عليه مرتين، ثم اتبع الخطوات العادية.
-2. أول مرة قد يظهر تحذير Windows: «Windows protected your PC». اضغط **More info** ثم
-   **Run anyway**. السبب أن الملف غير موقّع بشهادة رقمية، وليس عيبًا في البرنامج.
-3. بعد التثبيت: اختصار **Zanzel** على سطح المكتب وفي قائمة ابدأ، وسطر في
-   «إضافة أو إزالة البرامج» لإلغاء التثبيت.
+Then there is nothing to configure: click the shortcut, a normal window opens, paste a link,
+press **Inspect**, choose what you want, and add it to the downloads. The window has a tray
+icon with **Exit**.
 
-بعد كده مفيش أي إعداد: اضغط الأيقونة، تفتح نافذة البرنامج نفسها (مش تاب في المتصفح)،
-وتنزّل. لو حابب تقفله، فيه أيقونة في شريط المهام (tray) فيها **Exit**.
+### Uninstall
 
-خيار «اضغط بعد التنزيل» يطلّع فيديو **MP4 بترميز H.264** (نفس الصيغة اللي بيتوقعها أي
-مشغّل على ويندوز)، وصوت MP3 أو AAC حسب نوع الملف.
+**Settings → Apps → Installed apps → Zanzel → Uninstall** (or *Add or remove programs*). It
+removes the program, the shortcuts and its entry in the list, and leaves your downloaded
+files exactly where they are.
 
-**الإضافة (اختياري):** افتح `chrome://extensions` أو `edge://extensions`، شغّل
-**Developer mode**، اضغط **Load unpacked**، واختر `C:\Program Files\Zanzel\extension`.
+### Browser extension (optional)
 
-### إلغاء التثبيت
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Turn on **Developer mode**.
+3. Choose **Load unpacked** and pick `C:\Program Files\Zanzel\extension`.
+4. A **Download** button appears on pages that have a video.
 
-من **Settings → Apps → Installed apps** (أو «إضافة أو إزالة البرامج») اختر **Zanzel** ثم
-**Uninstall**. يمشي على البرنامج نفسه: يمسح الملفات والاختصارات وسطر البرنامج من القائمة،
-ويسيب مجلد تنزيلاتك كما هو.
+The extension only talks to Zanzel on `127.0.0.1`. It never contacts the internet.
 
-### لا حاجة لتنزيل أي شيء آخر
+### Nothing else to install
 
-`ffmpeg` و `ffprobe` و `yt-dlp` **داخل البرنامج نفسه** في مجلد `bin`، والبرنامج يبحث
-فيهم هناك أولًا قبل أي مكان في الجهاز. مش محتاج winget ولا Python ولا أي تثبيت إضافي.
+`ffmpeg`, `ffprobe` and `yt-dlp` ship **inside the app**, in its `bin` folder, and Zanzel looks
+there before anywhere else on the machine. No winget, no Python, no separate setup step.
 
----
+## What it does
 
-## المتطلبات
+- Any public link: video, audio, image, document, archive, application. Zanzel detects the
+  type and files it into `Video`, `Audio`, `Images`, `Documents`, `Applications` or `Other`.
+- Video and audio: pick a quality, a segment by minute and second, audio only, or subtitles by
+  language name.
+- Playlists: inspect the list, choose single items, or take the whole thing.
+- Pause and resume, including across a restart; retry a failed job; cancel a running one.
+- Compress after download: video becomes MP4/H.264, audio becomes MP3 or AAC.
+- Schedule a download for a later time; limit the speed; run several at once.
+- Watch the clipboard, and show a notification when a download finishes.
+- Four languages: Arabic, English, Spanish, French. Theme and timezone follow the system.
 
-| ما تحتاجه | متى |
-|---|---|
-| **لا شيء** | لتشغيل ملف التثبيت: البرنامج فيه .NET و ffmpeg و yt-dlp بداخله. |
-| **.NET 10 SDK** | فقط إذا أردت البناء من المصدر. |
-| **نفس الأدوات للتطوير** | إذا بنيت من المصدر: `scripts/fetch-tools.sh` ينزّل ffmpeg و yt-dlp في مكانهم. |
+## Size
 
----
-
-## الحجم
-
-| النسخة | الحجم | ما تحتاجه |
+| File | Size | What you need |
 |---|---|---|
-| `Zanzel-1.0.0-x64.msi` | **156.8 ميجابايت** (164,426,752 بايت) | لا شيء: ملف واحد بضغطة |
-| `Zanzel-win-x64.zip` | **151.2 ميجابايت** (158,583,810 بايت) | لا شيء، نسخة محمولة للمتقدّمين |
+| `Zanzel-Setup-1.0.0-x64.msi` | **158.7 MB** (166,418,944 bytes) | nothing: one file, double-click |
+| portable folder build | about the same unpacked | nothing |
 
-الحجم كله تقريبًا من ffmpeg (مكتبة `avcodec` وحدها 123 ميجابايت) ومن .NET داخليًا.
-النسخة القديمة 9 ميجابايت لم تكن تحمل ffmpeg ولا yt-dlp، وكانت تطلب من المستخدم
-تثبيتهما بنفسه؛ النسخة الحالية لا تطلب منه شيئًا.
+Nearly all of that is FFmpeg and the .NET runtime inside the app, so the user installs nothing
+else. The bundled components are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
 
----
+## Build from source
 
-## البناء من المصدر
+You need the .NET 10 SDK, and on Linux or macOS also `wixl` (from `msitools`) if you want the
+installer.
 
 ```bash
-git clone <repo-url> zanzel
+git clone https://github.com/fahmygharbia/zanzel
 cd zanzel
-dotnet build
-dotnet run --project src/Zanzel.Api      # الخدمة + الواجهة على http://127.0.0.1:8731
+scripts/fetch-tools.sh            # downloads yt-dlp and the FFmpeg build into src/Zanzel.Api/tools-win
+scripts/package.sh                # icons -> publish (win-x64, self-contained) -> portable zip -> MSI
 ```
 
-لبناء نسخة Windows جاهزة للتوزيع (من أي نظام):
+Run it from source while developing:
 
 ```bash
-dotnet publish src/Zanzel.Api -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
-  -o dist/api
-dotnet publish src/Zanzel.Tray -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -o dist
+dotnet run --project src/Zanzel.Api      # serves http://127.0.0.1:8731
+./start-zanzel.sh                        # same, and opens the browser
 ```
 
-`scripts/package.sh` يعمل كل شيء: الأيقونات، نشر Windows، الحزمة المحمولة، وملف MSI.
+The Windows window is a WebView2 host, so it only exists in the Windows build; on other
+systems the UI is the same page in a browser.
 
-### بناء ملف التثبيت (MSI)
+### The installer
 
 ```bash
-python3 scripts/make-installer.py          # يولّد installer/Zanzel.wxs من محتوى الحزمة
+python3 scripts/make-installer.py          # writes installer/Zanzel.wxs from the published folder
 wixl -a x64 -o release/Zanzel-1.0.0-x64.msi installer/Zanzel.wxs
 ```
 
-`wixl` من حزمة `msitools` (`apt install wixl`). الملف مكتوب بصيغة WiX v3 فيعمل أيضًا
-على Windows مع WiX 3.14. ملاحظة: WiX 4 وما بعده لا يستطيع بناء MSI على Linux لأنه
-يستدعي `msi.dll` من Windows، ولذلك استُخدم `wixl`.
+`installer/Zanzel.wxs` is WiX v3 syntax, so it also builds on Windows with WiX 3.14. WiX 4 and
+later cannot build an MSI on Linux at all: they call the Windows installer API.
 
-### بنية المشروع
-
-```
-src/Zanzel.Core/     المنطق: yt-dlp، ffmpeg، الطابور، البودكاست، اللغات، أسماء الملفات
-src/Zanzel.Api/      خدمة ASP.NET Core على 127.0.0.1 + الواجهة المحلية (wwwroot)
-src/Zanzel.Tray/     أيقونة شريط المهام على Windows (تُشغّل الخدمة وتفتح الواجهة)
-extension/           إضافة Chrome و Edge (Manifest V3)
-tests/Zanzel.Tests/  اختبارات الوحدة (62 اختبارًا)
-scripts/             الاختبار الحي، أيقونات، سكربتات البناء والتشغيل
-```
-
-### واجهة الـ API
-
-| الطلب | الوظيفة |
-|---|---|
-| `GET /api/health` | حالة الخدمة والأدوات |
-| `POST /api/inspect` | فحص رابط: العنوان، المدة، الجودات، عناصر القائمة |
-| `POST /api/jobs` | إنشاء تنزيل (واحد أو عدة عناصر) |
-| `GET /api/jobs` | قائمة التنزيلات وتقدمها |
-| `POST /api/jobs/{id}/cancel` | إلغاء |
-| `POST /api/jobs/{id}/retry` | إعادة محاولة |
-| `GET/PUT /api/settings` | الإعدادات |
-| `POST /api/open-folder` | فتح مجلد التنزيل |
-
-الواجهة والإضافة تستخدمان نفس هذه الـ API، فالنسخة الويب مستقبلًا لا تحتاج إعادة كتابة.
-
----
-
-## الاختبارات
+## Tests
 
 ```bash
-dotnet test                                   # 62 اختبار وحدة
-python3 scripts/e2e-test.py                   # اختبار حي (الخدمة يجب أن تكون شغالة)
+dotnet test                                  # 117 unit tests
+python3 scripts/e2e-test.py                  # live checks against a running service
 ```
 
-انظر [TESTED.md](TESTED.md) لقائمة ما اختُبر فعليًا وما لم يُختبر.
+`.github/workflows/windows-smoke.yml` runs the real thing on a Windows runner: it starts the
+app, requires a window titled Zanzel, screenshots it, exercises the API, and downloads a real
+file into its category folder. [TESTED.md](TESTED.md) records what was checked and what still
+needs a person in front of a Windows machine.
 
----
+## Privacy
 
-## اللغات
+No account, no telemetry, no analytics, no crash reporting, no server of ours. Read
+[PRIVACY.md](PRIVACY.md).
 
-كل النصوص في `src/Zanzel.Core/Localization/i18n/*.json` (ملف لكل لغة)، ونصوص الإضافة في
-`extension/_locales/*/messages.json`.
+## License
 
-**لإضافة لغة:** انسخ `en.json` إلى `xx.json`، ترجم القيم، أعد البناء. أو ضع الملف في مجلد
-`i18n` بجوار `Zanzel.exe` ليعمل بدون إعادة بناء. لا حاجة لتغيير أي كود.
+Zanzel's own code is **MIT** ([LICENSE](LICENSE)). The bundled components keep their own
+licenses; [THIRD-PARTY.md](THIRD-PARTY.md) names every one, its version, its license and where
+its source is published.
 
----
+## Repository layout
 
-## رفع المشروع إلى GitHub بحسابك (بدون أن يرفع أحد غيرك)
-
-المشروع هنا جاهز مع تاريخ commits حقيقي. الخطوات على جهازك:
-
-### ١. أنشئ المستودع
-
-من [github.com/new](https://github.com/new): اسم `zanzel`، واختر **Private** أو **Public**،
-ولا تُضف README (المشروع عنده واحد).
-
-### ٢. اربط المستودع وارفع
-
-```bash
-cd path/to/zanzel
-git remote add origin git@github.com:<USERNAME>/zanzel.git
-git branch -M main
-git push -u origin main
 ```
-
-### ٣. اجعل الـ commits موقعة
-
-**بمفتاح SSH (الأسهل على Windows، Git 2.34+):**
-
-```bash
-ssh-keygen -t ed25519 -C "your@email.com"        # لو ليس عندك مفتاح
-git config --global gpg.format ssh
-git config --global user.signingkey ~/.ssh/id_ed25519.pub
-git config --global commit.gpgsign true
+src/Zanzel.Api        the local service, the web UI and the Windows window
+src/Zanzel.Core       downloads, ffmpeg, yt-dlp, settings, localization
+src/Zanzel.Tray       a small tray app, built from source
+extension/            the Chrome/Edge extension
+installer/            WiX source for the MSI
+scripts/              packaging, installer generation, live tests, Windows smoke test
+tests/                unit tests
+docs/                 screenshots and the signing application draft
 ```
-
-ثم في GitHub: **Settings ← SSH and GPG keys ← New SSH key**، والصق محتوى
-`~/.ssh/id_ed25519.pub` واختر **Key type: Signing Key** (وليس Authentication Key).
-
-**أو بمفتاح GPG:**
-
-```bash
-gpg --full-generate-key                            # اختر RSA 4096
-gpg --list-secret-keys --keyid-format=long         # خذ المعرّف بعد sec
-git config --global user.signingkey <KEY_ID>
-git config --global commit.gpgsign true
-gpg --armor --export <KEY_ID>                      # الصقه في GitHub كـ GPG key
-```
-
-**توقيع الـ commits الموجودة قبل التفعيل:**
-
-```bash
-git rebase --exec 'git commit --amend --no-edit -S' -i --root
-git push --force-with-lease
-```
-
-**للتأكد:** كل commit في GitHub تظهر بجانبه شارة **Verified**.
-
----
-
-## الخصوصية
-
-- الخدمة تستمع على `127.0.0.1` فقط، وترفض أي طلب ليس من الجهاز نفسه.
-- لا حسابات، لا تتبّع، لا سيرفر وسيط. الأدوات (yt-dlp و ffmpeg) تتصل بالمواقع التي تطلبها فقط.
-- بياناتك: `%LOCALAPPDATA%\Zanzel` (السجل والإعدادات)، والملفات في مجلد التنزيل.
-
-## الترخيص
-
-المشروع نفسه بترخيص **MIT** (`LICENSE`).
-
-- المكوّنات التي تأتي مع الحزمة (yt-dlp، FFmpeg، .NET، WebView2) وتراخيصها وأماكن سورسها:
-  [`THIRD-PARTY.md`](THIRD-PARTY.md).
-- الخصوصية: [`PRIVACY.md`](PRIVACY.md) — لا تيليمتري، ولا حساب، ولا سيرفر لنا.
-- ما تم اختباره فعلًا وما لم يُختبر بعد: [`TESTED.md`](TESTED.md).
-
-## الترخيص
-
-MIT — استخدمه وعدّله كما تريد.

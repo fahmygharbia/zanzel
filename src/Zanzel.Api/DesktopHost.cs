@@ -49,7 +49,7 @@ internal static class DesktopHost
             Height = 820,
             MinimumSize = new Size(880, 600),
             StartPosition = FormStartPosition.CenterScreen,
-            BackColor = Color.FromArgb(18, 18, 20),
+            BackColor = Color.FromArgb(246, 247, 249),
         };
 
         try
@@ -84,6 +84,22 @@ internal static class DesktopHost
         _tray.ContextMenuStrip.Items.Add(openItem);
         _tray.ContextMenuStrip.Items.Add(exitItem);
         _tray.DoubleClick += (_, _) => openItem.PerformClick();
+
+        // The page paints its own background; the form behind it should match, so no strip
+        // of form colour shows beside the web content in either theme.
+        web.NavigationCompleted += async (_, _) =>
+        {
+            try
+            {
+                var css = await web.ExecuteScriptAsync("getComputedStyle(document.body).backgroundColor");
+                var parsed = ParseCssColor(css);
+                if (parsed.HasValue) window.BackColor = parsed.Value;
+            }
+            catch
+            {
+                // Cosmetic only: keep the neutral background we started with.
+            }
+        };
 
         window.Shown += async (_, _) =>
         {
@@ -134,6 +150,22 @@ internal static class DesktopHost
         {
             try { app.StopAsync().GetAwaiter().GetResult(); } catch { }
         }
+    }
+
+
+    /// <summary>Reads "rgb(246, 247, 249)" (as ExecuteScriptAsync returns it) into a colour.</summary>
+    private static Color? ParseCssColor(string json)
+    {
+        var text = (json ?? "").Trim().Trim('"');
+        var open = text.IndexOf('(');
+        var close = text.IndexOf(')');
+        if (open < 0 || close < open) return null;
+        var parts = text.Substring(open + 1, close - open - 1).Split(',');
+        if (parts.Length < 3) return null;
+        if (!int.TryParse(parts[0].Trim(), out var r)) return null;
+        if (!int.TryParse(parts[1].Trim(), out var g)) return null;
+        if (!int.TryParse(parts[2].Trim(), out var b)) return null;
+        return Color.FromArgb(Math.Clamp(r, 0, 255), Math.Clamp(g, 0, 255), Math.Clamp(b, 0, 255));
     }
 
     private static void ShowFailure(Form window, string message, Exception ex)

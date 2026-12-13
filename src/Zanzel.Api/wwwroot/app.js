@@ -226,6 +226,17 @@ async function loadHealth() {
   renderHealth();
 }
 
+// "ffmpeg version N-129927-g09108af64 Copyright (c) ..." -> "N-129927-g09108af64"
+// "2026.12.12" -> "2026.12.12". The chip names the tool once, then its version.
+function shortVersion(raw) {
+  if (!raw) return '?';
+  const text = String(raw).trim();
+  const match = text.match(/version\s+(\S+)/i);
+  if (match) return match[1];
+  const first = text.split(/\s+/)[0];
+  return first.toLowerCase() === 'ffmpeg' ? '?' : first;
+}
+
 function renderHealth() {
   const chip = $('#health-chip');
   const banner = $('#setup-banner');
@@ -241,7 +252,7 @@ function renderHealth() {
   const missing = health.missingTools || [];
   chip.textContent = missing.length
     ? (t('setup.missing') + ' ' + missing.join(', '))
-    : ['yt-dlp ' + (health.ytDlpVersion || '?'), 'ffmpeg ' + (health.ffmpegVersion || '?')].join(' · ');
+    : ['yt-dlp ' + shortVersion(health.ytDlpVersion), 'ffmpeg ' + shortVersion(health.ffmpegVersion)].join(' · ');
   chip.className = 'chip ' + (missing.length ? 'bad' : 'ok');
   chip.title = health.downloadFolder || '';
 
