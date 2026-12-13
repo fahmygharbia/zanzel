@@ -270,7 +270,9 @@ try {
     Check "video download finished" ($videoFinal.status -eq "done") ("status {0} code {1} error {2}" -f $videoFinal.status, $videoFinal.errorCode, $videoFinal.error)
     if ($videoFinal.status -eq "done") {
         Check "video landed in the Video category folder" ($videoFinal.filePath -like "*\Video\*") $videoFinal.filePath
-        Check "video file exists and is not empty" ((Test-Path $videoFinal.filePath) -and ((Get-Item $videoFinal.filePath).Length -gt 10000)) $videoFinal.filePath
+        # -LiteralPath: a download name can contain [ ] which Test-Path would treat as wildcards.
+        $videoExists = (Test-Path -LiteralPath $videoFinal.filePath) -and ((Get-Item -LiteralPath $videoFinal.filePath).Length -gt 10000)
+        Check "video file exists and is not empty" $videoExists $videoFinal.filePath
     }
 } catch {
     Check "video download" $false $_.Exception.Message

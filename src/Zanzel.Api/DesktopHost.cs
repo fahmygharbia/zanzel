@@ -1,6 +1,7 @@
 #if ZANZEL_DESKTOP
 using System.Drawing;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Zanzel.Core.Services;
@@ -45,12 +46,24 @@ internal static class DesktopHost
         var window = new Form
         {
             Text = "Zanzel",
-            Width = 1180,
-            Height = 820,
-            MinimumSize = new Size(880, 600),
-            StartPosition = FormStartPosition.CenterScreen,
+            MinimumSize = new Size(760, 520),
+            StartPosition = FormStartPosition.Manual,
             BackColor = Color.FromArgb(246, 247, 249),
         };
+
+        // Fit the window to the work area, not to the screen: the work area excludes the
+        // taskbar, wherever the user has put it, and it follows display scaling.
+        void FitToWorkArea()
+        {
+            var area = Screen.FromControl(window).WorkingArea;
+            var width = Math.Min(1180, Math.Max(window.MinimumSize.Width, area.Width - 48));
+            var height = Math.Min(820, Math.Max(window.MinimumSize.Height, area.Height - 48));
+            window.Size = new Size(width, height);
+            window.Location = new Point(
+                area.X + (area.Width - width) / 2,
+                area.Y + (area.Height - height) / 2);
+            StartupLog.Write($"window fitted: {width}x{height} at {window.Location.X},{window.Location.Y}, work area {area.Width}x{area.Height}");
+        }
 
         try
         {
@@ -99,6 +112,12 @@ internal static class DesktopHost
             {
                 // Cosmetic only: keep the neutral background we started with.
             }
+        };
+
+        window.HandleCreated += (_, _) => FitToWorkArea();
+        SystemEvents.DisplaySettingsChanged += (_, _) =>
+        {
+            try { window.BeginInvoke(FitToWorkArea); } catch { }
         };
 
         window.Shown += async (_, _) =>
