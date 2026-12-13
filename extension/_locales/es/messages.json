@@ -1,0 +1,29 @@
+{
+  "appName": {
+    "message": "Nazzel"
+  },
+  "appDesc": {
+    "message": "Añade un botón de descarga a cualquier página con vídeo o audio y lo envía a la app Nazzel de tu equipo."
+  },
+  "statusRunning": {
+    "message": "Nazzel está en marcha"
+  },
+  "statusStopped": {
+    "message": "Nazzel no está en marcha"
+  },
+  "statusStoppedHint": {
+    "message": "Inicia la app Nazzel en tu equipo y vuelve a abrir esta ventana."
+  },
+  "openApp": {
+    "message": "Abrir Nazzel"
+  },
+  "port": {
+    "message": "Puerto"
+  },
+  "save": {
+    "message": "OK"
+  },
+  "note": {
+    "message": "Aparece un botón de descarga en la esquina de cualquier página con vídeo o audio."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "appName": {
+    "message": "Nazzel"
+  },
+  "appDesc": {
+    "message": "Ajoute un bouton de téléchargement à toute page avec vidéo ou audio et lenvoieàlapp Nazzel sur votre ordinateur."
+  },
+  "statusRunning": {
+    "message": "Nazzel fonctionne"
+  },
+  "statusStopped": {
+    "message": "Nazzel ne fonctionne pas"
+  },
+  "statusStoppedHint": {
+    "message": "Démarrez l'app Nazzel sur votre ordinateur puis rouvrez cette fenêtre."
+  },
+  "openApp": {
+    "message": "Ouvrir Nazzel"
+  },
+  "port": {
+    "message": "Port"
+  },
+  "save": {
+    "message": "OK"
+  },
+  "note": {
+    "message": "Un bouton de téléchargement apparaît dans le coin de toute page avec vidéo ou audio."
+  }
+}

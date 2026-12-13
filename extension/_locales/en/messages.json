@@ -1,0 +1,29 @@
+{
+  "appName": {
+    "message": "Nazzel"
+  },
+  "appDesc": {
+    "message": "Adds a download button to any page with video or audio, and sends it to the Nazzel app on your computer."
+  },
+  "statusRunning": {
+    "message": "Nazzel is running"
+  },
+  "statusStopped": {
+    "message": "Nazzel is not running"
+  },
+  "statusStoppedHint": {
+    "message": "Start the Nazzel app on your computer, then reopen this window."
+  },
+  "openApp": {
+    "message": "Open Nazzel"
+  },
+  "port": {
+    "message": "Port"
+  },
+  "save": {
+    "message": "OK"
+  },
+  "note": {
+    "message": "A download button appears in the corner of any page with video or audio."
+  }
+}

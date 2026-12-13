@@ -1,0 +1,29 @@
+{
+  "appName": {
+    "message": "نزّل"
+  },
+  "appDesc": {
+    "message": "يضيف زر تنزيل لأي صفحة فيها فيديو أو صوت، ويرسله إلى تطبيق نزّل على جهازك."
+  },
+  "statusRunning": {
+    "message": "نزّل يعمل"
+  },
+  "statusStopped": {
+    "message": "نزّل لا يعمل"
+  },
+  "statusStoppedHint": {
+    "message": "شغّل تطبيق نزّل على جهازك ثم أعد فتح هذه النافذة."
+  },
+  "openApp": {
+    "message": "افتح نزّل"
+  },
+  "port": {
+    "message": "المنفذ"
+  },
+  "save": {
+    "message": "حفظ"
+  },
+  "note": {
+    "message": "يظهر زر التنزيل في زاوية أي صفحة فيها فيديو أو صوت."
+  }
+}
