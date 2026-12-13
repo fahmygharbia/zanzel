@@ -298,6 +298,19 @@ if ((Test-Path $ffmpeg) -and (Test-Path $ffprobe)) {
     }
 }
 
+# --- inspecting a stream is what fills the quality list, so it must answer on its own ---
+try {
+    $streamBody = @{ url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" } | ConvertTo-Json
+    $streamInfo = Invoke-RestMethod -Uri "$baseUrl/api/inspect" -Method Post -ContentType "application/json" -Body $streamBody -TimeoutSec 120
+    $formatCount = ($streamInfo.formats | Measure-Object).Count
+    Check "inspect of a stream lists formats" ($formatCount -gt 0) ("kind {0}, {1} formats, title {2}" -f $streamInfo.kind, $formatCount, $streamInfo.title)
+} catch {
+    $detail = $_.Exception.Message
+    $response = $_.ErrorDetails.Message
+    if ($response) { $detail = "$detail body: $response" }
+    Check "inspect of a stream lists formats" $false $detail
+}
+
 # --- a real video download through the app: yt-dlp + the merge above, on Windows ---
 try {
     $videoBody = @{ url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"; kind = "video"; maxHeight = 240 } | ConvertTo-Json

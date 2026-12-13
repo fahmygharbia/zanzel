@@ -148,6 +148,7 @@ app.MapPost("/api/inspect", async (InspectRequest request, CancellationToken ct)
     }
     catch (ZanzelException ex)
     {
+        StartupLog.Write($"inspect failed for {request.Url}: {ex.Message}");
         return Fail(ex);
     }
     catch (OperationCanceledException)
@@ -156,6 +157,7 @@ app.MapPost("/api/inspect", async (InspectRequest request, CancellationToken ct)
     }
     catch (Exception ex)
     {
+        StartupLog.Write($"inspect failed for {request.Url}: {ex}");
         return Fail500(ex);
     }
 });

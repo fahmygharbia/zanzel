@@ -221,6 +221,14 @@ internal static class DesktopHost
   if (!url || !form) return 'no-form';
   url.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   url.dispatchEvent(new Event('input', { bubbles: true }));
+  const toastNode = document.querySelector('#toast');
+  window.__zanzelToasts = [];
+  if (toastNode) {
+    new MutationObserver(() => {
+      const text = (toastNode.textContent || '').trim();
+      if (text) window.__zanzelToasts.push(text);
+    }).observe(toastNode, { childList: true, characterData: true, subtree: true, attributes: true });
+  }
   const button = document.querySelector('#inspect-btn');
   if (button) { button.click(); return 'clicked'; }
   form.requestSubmit();
@@ -244,7 +252,7 @@ internal static class DesktopHost
     step: 'ready',
     hiddenField: field ? field.hidden : null,
     resultHidden: document.querySelector('#result') ? document.querySelector('#result').hidden : null,
-    toast: (document.querySelector('#toast') || {}).textContent || '',
+    toasts: (window.__zanzelToasts || []).slice(-3),
     inspectBusy: (document.querySelector('#inspect-btn') || {}).textContent || '',
     options: select.options.length,
     rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
