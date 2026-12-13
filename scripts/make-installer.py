@@ -19,7 +19,7 @@ import hashlib
 import os
 import sys
 
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 MANUFACTURER = "Fahmy Gharbia"
 UPGRADE_CODE = "B3E1C1B4-6C0E-4C6F-9A3B-1F2D3E4A5B60"
 ICON_ID = "ZanzelIcon"
