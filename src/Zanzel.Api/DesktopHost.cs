@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Zanzel.Core.Services;
 
 namespace Zanzel.Api;
 
@@ -32,6 +33,7 @@ internal static class DesktopHost
     public static void Run(WebApplication app, string url)
     {
         var apartment = Thread.CurrentThread.GetApartmentState();
+        StartupLog.Write($"window thread: apartment {apartment}, url {url}");
         if (apartment != ApartmentState.STA)
             throw new InvalidOperationException(
                 $"Zanzel's window must run on an STA thread, but this thread is {apartment}. " +
@@ -85,6 +87,7 @@ internal static class DesktopHost
 
         window.Shown += async (_, _) =>
         {
+            StartupLog.Write("window shown, creating the WebView2 environment");
             try
             {
                 var profile = Path.Combine(
@@ -93,9 +96,11 @@ internal static class DesktopHost
                 var environment = await CoreWebView2Environment.CreateAsync(null, profile);
                 await web.EnsureCoreWebView2Async(environment);
                 web.CoreWebView2.Navigate(url);
+                StartupLog.Write("WebView2 ready, navigating to the UI");
             }
             catch (WebView2RuntimeNotFoundException ex)
             {
+                StartupLog.Write("WebView2 runtime not found", ex);
                 // Only this exception means the runtime is genuinely absent.
                 ShowFailure(window,
                     "The Microsoft Edge WebView2 runtime is not installed on this computer.\n\n" +
@@ -106,12 +111,14 @@ internal static class DesktopHost
             catch (Exception ex)
             {
                 // Anything else is reported as itself. Never dressed up as a missing component.
+                StartupLog.Write("could not open the window", ex);
                 ShowFailure(window,
                     "Zanzel could not open its window.\n\n" + ex.Message,
                     ex);
             }
         };
 
+        StartupLog.Write("window created");
         window.FormClosed += (_, _) =>
         {
             _tray.Visible = false;
@@ -131,7 +138,8 @@ internal static class DesktopHost
 
     private static void ShowFailure(Form window, string message, Exception ex)
     {
-        var detail = $"\n\nDetails: {ex.GetType().Name}, error code 0x{ex.HResult:X8}";
+        var detail = $"\n\nDetails: {ex.GetType().Name}, error code 0x{ex.HResult:X8}\n" +
+                     $"A log of what happened is here:\n{StartupLog.Path}";
         MessageBox.Show(window, message + detail, "Zanzel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         window.Close();
     }

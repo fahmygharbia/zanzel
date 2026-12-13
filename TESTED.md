@@ -124,3 +124,34 @@ What changed, and how it is proven without a Windows machine:
 Still needs a Windows machine: that the window actually appears, that WebView2 loads the UI,
 the tray icon, and single instance. The apartment setup is proven by construction, not by
 execution.
+
+## Windows smoke test in CI
+
+`scripts/smoke-windows.ps1` plus `.github/workflows/windows-smoke.yml` run the real thing on a
+`windows-latest` runner, which is the only place the exe, WinForms and WebView2 can execute:
+
+| Step | What it proves |
+|---|---|
+| start `Zanzel.Api.exe` | the GUI binary starts at all |
+| read the port from the app's own log, call `/api/health` | the service came up and picked a port |
+| process still alive after startup | it did not exit on its own |
+| enumerate top-level windows, require one titled `Zanzel` | the window really appears, not just the process |
+| screenshot that window (`PrintWindow`, PW_RENDERFULLCONTENT) | the UI inside WebView2 rendered; uploaded as an artifact |
+| `GET /api/health`, `GET`/`PUT /api/settings`, no missing tools | the API works and the bundled binaries were found |
+| one real download of a public image, then check `\Images\` | the pipeline works end to end on Windows |
+| upload `window.png`, `zanzel.log`, `checks.json` | evidence survives even when the job fails |
+
+The job fails if the window does not appear, if the process dies, or if the download does not
+land in its category folder. Checked here before handing it over: the YAML parses, and every
+PowerShell block parses cleanly with the PowerShell 7 parser (`PARSE OK`, no syntax errors).
+What cannot be checked here is the run itself: no Windows, no wine, so the first real execution
+is the first CI run.
+
+## Startup log
+
+`%LOCALAPPDATA%\Zanzel\zanzel.log` (or `$ZANZEL_DATA/zanzel.log`) now records, with timestamps:
+the start line with pid, OS and chosen port; the tools that were resolved; the address the
+service listens on; the window thread's apartment; WebView2 creation and navigation; and every
+failure with its exception type and HRESULT. Unhandled exceptions and unobserved task
+exceptions are recorded too. Verified on Linux: a run produced the start, tools and listening
+lines in the file.

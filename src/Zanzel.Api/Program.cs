@@ -15,6 +15,10 @@ if (int.TryParse(Environment.GetEnvironmentVariable("ZANZEL_PORT"), out var conf
 // free one, and if every candidate is busy let the OS hand us any free port.
 port = FindFreePort(port);
 
+StartupLog.Hook();
+StartupLog.Write($"start: pid {Environment.ProcessId}, {Environment.OSVersion}, port {port}, " +
+                 $"data {AppPaths.DataDir}, log {StartupLog.Path}");
+
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -256,6 +260,9 @@ app.Lifetime.ApplicationStopping.Register(() =>
     try { queue.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(4)); } catch { }
 });
 
+StartupLog.Write($"tools: yt-dlp {tools.YtDlp ?? "missing"}, ffmpeg {tools.Ffmpeg ?? "missing"}, " +
+                 $"ffprobe {tools.Ffprobe ?? "missing"}");
+
 try
 {
 #if ZANZEL_DESKTOP
@@ -266,6 +273,7 @@ try
     // mode on that thread is exactly the 0x80010106 RPC_E_CHANGED_MODE failure.
     app.StartAsync().GetAwaiter().GetResult();
     var boundUrl = app.Urls.FirstOrDefault() ?? $"http://127.0.0.1:{port}";
+    StartupLog.Write($"listening on {boundUrl}, starting the window thread");
     var uiThread = new Thread(() => DesktopHost.Run(app, boundUrl))
     {
         Name = "Zanzel UI",
@@ -275,11 +283,13 @@ try
     uiThread.Start();
     uiThread.Join();
 #else
+    StartupLog.Write($"listening on http://127.0.0.1:{port}");
     app.Run();
 #endif
 }
 catch (IOException ex)
 {
+    StartupLog.Write("could not start the service", ex);
     Console.Error.WriteLine();
     Console.Error.WriteLine($"  Zanzel could not start on 127.0.0.1:{port}.");
     Console.Error.WriteLine("  It is probably already running: open http://127.0.0.1:" + port);
