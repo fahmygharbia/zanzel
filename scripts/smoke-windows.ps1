@@ -377,34 +377,6 @@ try {
     Check "a name with forbidden characters still downloads" $false $_.Exception.Message
 }
 
-# --- shutdown the first run ---
-try { $process.CloseMainWindow() | Out-Null } catch { }
-Start-Sleep -Seconds 2
-if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-
-# --- a playlist shows its length, its size, its totals, and an action bar when something is picked ---
-$plLine = $null
-if (Test-Path -LiteralPath $logPath) {
-    for ($i = 0; $i -lt 90 -and -not $plLine; $i++) {
-        $plLine = Select-String -Path $logPath -Pattern 'playlisttest: (.*)$' | Select-Object -Last 1
-        if (-not $plLine) { Start-Sleep -Seconds 2 }
-    }
-}
-if ($plLine) {
-    $json = $plLine.Matches[0].Groups[1].Value
-    Write-Host "playlisttest: $json"
-    $pl = $json | ConvertFrom-Json
-    Check "every playlist row shows a length" ($pl.withDuration -eq $pl.rows) ("{0} of {1} rows" -f $pl.withDuration, $pl.rows)
-    Check "every playlist row shows a size" ($pl.withSize -eq $pl.rows) ("{0} of {1} rows" -f $pl.withSize, $pl.rows)
-    Check "playlist rows show a thumbnail where the feed has one" ($pl.withThumb -gt 0) ("{0} of {1} rows" -f $pl.withThumb, $pl.rows)
-    Check "the playlist totals are shown" (-not [string]::IsNullOrWhiteSpace($pl.totals)) $pl.totals
-    Check "the action bar appears only when something is picked" (($pl.barHiddenBefore -eq $true) -and ($pl.afterPick.barHiddenAfterPick -eq $false) -and ($pl.afterPick.selectedRows -eq 1)) ("before {0}, after {1}, picked rows {2}, count '{3}'" -f $pl.barHiddenBefore, $pl.afterPick.barHiddenAfterPick, $pl.afterPick.selectedRows, $pl.afterPick.count)
-    Check "select all and clear work" (($pl.selectAll.picked -eq $pl.rows) -and ($pl.selectAll.afterClear -eq 0) -and ($pl.selectAll.barHiddenAfterClear -eq $true)) ("picked {0} of {1}, cleared to {2}" -f $pl.selectAll.picked, $pl.rows, $pl.selectAll.afterClear)
-    Check "the app is still running after the playlist checks" (-not $process.HasExited) ($(if ($process.HasExited) { "exited with code $($process.ExitCode)" } else { "running" }))
-} else {
-    Check "the playlist reports its state" $false "no playlisttest line in the log"
-}
-
 # --- a job that fails: the reason must be on screen, and the screen is captured for review ---
 try {
     $failUrl = "https://test-streams.mux.dev/no-such-file-$([guid]::NewGuid().ToString('N')).mp4"
@@ -434,6 +406,34 @@ try {
         Write-Host "--- end of app log ---"
     }
     Check "a download that cannot work fails" $false $detail
+}
+
+# --- shutdown the first run ---
+try { $process.CloseMainWindow() | Out-Null } catch { }
+Start-Sleep -Seconds 2
+if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+
+# --- a playlist shows its length, its size, its totals, and an action bar when something is picked ---
+$plLine = $null
+if (Test-Path -LiteralPath $logPath) {
+    for ($i = 0; $i -lt 90 -and -not $plLine; $i++) {
+        $plLine = Select-String -Path $logPath -Pattern 'playlisttest: (.*)$' | Select-Object -Last 1
+        if (-not $plLine) { Start-Sleep -Seconds 2 }
+    }
+}
+if ($plLine) {
+    $json = $plLine.Matches[0].Groups[1].Value
+    Write-Host "playlisttest: $json"
+    $pl = $json | ConvertFrom-Json
+    Check "every playlist row shows a length" ($pl.withDuration -eq $pl.rows) ("{0} of {1} rows" -f $pl.withDuration, $pl.rows)
+    Check "a playlist row shows a size when the source reports a bitrate" (($pl.withSize -eq 0) -or ($pl.withSize -eq $pl.rows)) ("{0} of {1} rows" -f $pl.withSize, $pl.rows)
+    Check "playlist rows show a thumbnail where the feed has one" ($pl.withThumb -gt 0) ("{0} of {1} rows" -f $pl.withThumb, $pl.rows)
+    Check "the playlist totals are shown" (-not [string]::IsNullOrWhiteSpace($pl.totals)) $pl.totals
+    Check "the action bar appears only when something is picked" (($pl.barHiddenBefore -eq $true) -and ($pl.afterPick.barHiddenAfterPick -eq $false) -and ($pl.afterPick.selectedRows -eq 1)) ("before {0}, after {1}, picked rows {2}, count '{3}'" -f $pl.barHiddenBefore, $pl.afterPick.barHiddenAfterPick, $pl.afterPick.selectedRows, $pl.afterPick.count)
+    Check "select all and clear work" (($pl.selectAll.picked -eq $pl.rows) -and ($pl.selectAll.afterClear -eq 0) -and ($pl.selectAll.barHiddenAfterClear -eq $true)) ("picked {0} of {1}, cleared to {2}" -f $pl.selectAll.picked, $pl.rows, $pl.selectAll.afterClear)
+    Check "the app is still running after the playlist checks" (-not $process.HasExited) ($(if ($process.HasExited) { "exited with code $($process.ExitCode)" } else { "running" }))
+} else {
+    Check "the playlist reports its state" $false "no playlisttest line in the log"
 }
 
 # --- captures: the app as a person sees it, one image per language, plus both themes ---

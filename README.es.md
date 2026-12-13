@@ -38,6 +38,10 @@ archivos descargados donde están.
 
 ### Extensión del navegador (opcional)
 
+La app tiene una pestaña **Extensión** que hace los tres primeros pasos: encuentra Chrome, Edge o
+Brave, abre la página de extensiones de ese navegador, muestra la carpeta que hay que elegir y la
+copia, y pasa de "Aún no conectada" a "Conectada" solo cuando la extensión ha llamado de verdad.
+
 1. Abre `chrome://extensions` (o `edge://extensions`).
 2. Activa el **Modo de desarrollador**.
 3. Pulsa **Cargar descomprimida** y elige `C:\Program Files\Zanzel\extension`.
@@ -50,6 +54,18 @@ La extensión solo habla con Zanzel en `127.0.0.1`. Nunca se conecta a internet.
 `ffmpeg`, `ffprobe` y `yt-dlp` viajan **dentro de la aplicación**, en su carpeta `bin`, y Zanzel
 los busca ahí antes que en cualquier otro sitio del equipo. Sin winget, sin Python, sin pasos
 extra.
+
+### Novedades de 1.0.2
+
+- Una descarga fallida muestra el motivo real de la herramienta, con botón **Copiar**, en lugar de
+  un fallo genérico.
+- El nombre del archivo se ve antes de descargar y se puede editar; una línea debajo dice qué cambió
+  y por qué.
+- El control de calidad lo dibuja Zanzel: se abre al pulsarlo y mide lo mismo en todos los idiomas.
+- Las filas de la lista muestran miniatura, duración y tamaño estimado; los totales van encima, y
+  una barra con **Seleccionar todo**, **Quitar selección** y **Descargar selección** aparece al
+  elegir algo.
+- Una pestaña **Extensión** nueva explica cómo instalar el botón y si está conectado.
 
 ## Qué hace
 

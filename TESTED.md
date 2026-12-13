@@ -37,6 +37,32 @@ dotnet run --project src/Zanzel.Api &
 python3 scripts/e2e-test.py
 ```
 
+## What the Windows run proves
+
+`.github/workflows/windows-smoke.yml` builds the real Windows app on a `windows-latest` runner,
+starts it, finds its window, and drives it. Every check below is a line in that job's output, and a
+run only counts when the job is green.
+
+- The app starts, its window appears, the window fits inside the work area, and its left edge is
+  the page's own colour (no frame strip).
+- The page does not scroll sideways at the runner's 1024x720 screen.
+- The service answers on its port, the bundled `yt-dlp`, `ffmpeg` and `ffprobe` are found, and
+  `ffmpeg` prints its version and merges a video with an audio stream using `-c copy`.
+- A real image downloads into the `Images` folder; a real HLS stream downloads at 240p into
+  `Video\Generic`, and the file exists and is not empty.
+- Inspecting a stream lists its formats (5 of them), which is what fills the quality list.
+- **The quality control opens on a real mouse click**: the test clicks where a person clicks, the
+  list is on top and open, and choosing a quality changes the value and closes the list.
+- A name full of characters Windows forbids still downloads, with a cleaned name of 104 characters.
+- A job that cannot work fails with a readable reason, and the screen showing it is captured.
+- The extension folder ships with the app, a browser that can load it is found, and a ping from
+  the extension turns the screen from "not connected" to "connected".
+- A playlist of 300 episodes shows a length and a thumbnail on every row, totals above the list,
+  and an action bar that appears when a row is picked; Select all and Clear both work.
+- The window is captured in English (light and dark), Arabic, Spanish and French.
+
+The runner is the only place the exe runs. The development machine is Linux.
+
 ## Tested by hand / by reading, not by a full run
 
 - **The four languages**: every language file loads, key sets are identical, Arabic is
@@ -45,11 +71,14 @@ python3 scripts/e2e-test.py
 - **The web UI**: rendered in headless Chrome at 1100 px and inspected: inspect panel,
   queue, statuses, translated error text. Settings and help views were checked in the DOM,
   not photographed.
-- **The browser extension**: loads without syntax errors and the API it calls is the same
-  one exercised by the live test, but it was not loaded into a real Chrome profile here
-  (no browser profile in this environment). **Load it once on your machine to confirm.**
-- **The Windows tray app**: compiles for `win-x64`; it was not executed (no Windows here).
-  If it misbehaves, `start-zanzel.bat` runs the service directly without it.
+- **The browser extension**: the API it calls is exercised by the Windows run, and the app shows
+  "connected" only after the extension itself pings it. The extension has not been loaded into a
+  real Chrome or Edge profile by a person yet. **Load it once on your machine to confirm.**
+- **Playlist sizes** are estimates from the quality's bitrate and the item's length. Podcast feeds
+  report no bitrate, so those rows show a length and a thumbnail but no size; the real size is only
+  known once a download reads the file's headers.
+- **The tray icon and single instance**: the window runs on Windows in every green run, but no
+  person has clicked the tray icon or started a second copy yet.
 - **Cookies-from-browser**: the argument is passed and unit-tested; it was not exercised
   against a real browser profile.
 

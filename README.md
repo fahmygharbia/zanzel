@@ -40,6 +40,10 @@ files exactly where they are.
 
 ### Browser extension (optional)
 
+The app has an **Extension** tab that does the first three steps for you: it finds Chrome, Edge or
+Brave, opens that browser's extensions page, shows the folder to pick and copies it, and turns from
+"Not connected yet" to "Connected" only after the extension has actually called the app.
+
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Turn on **Developer mode**.
 3. Choose **Load unpacked** and pick `C:\Program Files\Zanzel\extension`.
@@ -51,6 +55,19 @@ The extension only talks to Zanzel on `127.0.0.1`. It never contacts the interne
 
 `ffmpeg`, `ffprobe` and `yt-dlp` ship **inside the app**, in its `bin` folder, and Zanzel looks
 there before anywhere else on the machine. No winget, no Python, no separate setup step.
+
+### What is new in 1.0.2
+
+- A failed download now shows the downloader's own reason, with a **Copy** button, instead of a
+  generic failure.
+- The file name is shown before the download starts and can be edited; a line under it says what
+  was changed and why.
+- The quality control is drawn by Zanzel, so it opens when clicked and is the same size in every
+  language.
+- Playlist rows show a thumbnail, the item's length and a size estimate; totals sit above the list,
+  and a bar with **Select all**, **Clear** and **Download selected** appears once you pick something.
+- A new **Extension** tab walks through installing the browser button and shows whether it is
+  connected.
 
 ## What it does
 

@@ -39,6 +39,11 @@ et laisse vos fichiers téléchargés là où ils sont.
 
 ### Extension du navigateur (facultatif)
 
+L'application a un onglet **Extension** qui fait les trois premières étapes : il trouve Chrome, Edge
+ou Brave, ouvre la page des extensions de ce navigateur, montre le dossier à choisir et le copie, et
+passe de « Pas encore connectée » à « Connectée » seulement quand l'extension a vraiment appelé
+l'application.
+
 1. Ouvrez `chrome://extensions` (ou `edge://extensions`).
 2. Activez le **Mode développeur**.
 3. Cliquez sur **Charger l'extension non empaquetée** et choisissez
@@ -52,6 +57,19 @@ L'extension ne parle qu'à Zanzel sur `127.0.0.1`. Elle ne contacte jamais inter
 `ffmpeg`, `ffprobe` et `yt-dlp` sont **dans l'application**, dans son dossier `bin`, et Zanzel
 les cherche là avant tout autre emplacement de la machine. Pas de winget, pas de Python, pas
 d'étape supplémentaire.
+
+### Nouveautés de 1.0.2
+
+- Un téléchargement en échec affiche la vraie raison de l'outil, avec un bouton **Copier**, au lieu
+  d'un échec générique.
+- Le nom du fichier s'affiche avant le téléchargement et peut être modifié ; une ligne dessous dit
+  ce qui a changé et pourquoi.
+- Le contrôle de qualité est dessiné par Zanzel : il s'ouvre au clic et fait la même taille dans
+  toutes les langues.
+- Les lignes de la liste montrent une vignette, la durée et une taille estimée ; les totaux sont
+  au-dessus, et une barre avec **Tout sélectionner**, **Vider la sélection** et
+  **Télécharger la sélection** apparaît dès qu'on choisit.
+- Un nouvel onglet **Extension** explique l'installation du bouton et s'il est connecté.
 
 ## Ce qu'il fait
 
