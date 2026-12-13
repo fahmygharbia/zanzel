@@ -82,3 +82,24 @@ signed in to YouTube.
 - Very large playlists (over 500 items per request are refused by design).
 - Windows-specific paths (long paths, OneDrive folders, non-ASCII usernames). Filenames are
   sanitized for Windows and unit-tested, but the real Windows file system was not available.
+
+## 1.0.0 desktop build and MSI (checked in this environment, Linux)
+
+| Check | Result |
+|---|---|
+| `dotnet test` | 117 passed, 0 failed |
+| Service starts and answers `/api/settings` | yes, same JSON shape as before |
+| Service prints anything to the console | no, zero bytes of output |
+| PE subsystem of `Zanzel.Api.exe` | 2 (Windows GUI), so no console window can attach |
+| MSI builds from `installer/Zanzel.wxs` | yes, 164,426,752 bytes |
+| MSI file table | 42 files |
+| Payload extracted from the MSI, compared byte for byte | all 42 identical, including `app/bin/ffmpeg.exe`, `app/bin/ffprobe.exe`, `app/bin/yt-dlp.exe` |
+| Shortcut table | Desktop + Start menu, both `[APPDIR]Zanzel.Api.exe`, icon `ZanzelIcon`, working dir `APPDIR` |
+| Icon table and icon stream | `ZanzelIcon` resolves to the embedded stream |
+| Directory table | `ProgramFiles64Folder\Zanzel` with `app`, `app\bin`, `app\wwwroot`, `extension`, `docs` |
+| Upgrade and uninstall | `Upgrade` rows for newer and older versions, `RemoveExistingProducts` at 1401, full uninstall sequence |
+| Tool resolution order | `ToolLocator` searches `AppPaths.BinDir` (the app's own `bin`) then the app folder, before PATH |
+
+Not checked here, because it needs a Windows machine: the window actually opening, WebView2
+loading the UI, the tray icon, single instance, `msiexec` installing, the shortcuts appearing,
+the Add or Remove Programs entry, uninstall, and ffmpeg/yt-dlp executing from `app/bin`.
