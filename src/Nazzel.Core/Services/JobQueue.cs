@@ -58,6 +58,16 @@ public sealed class JobQueue : IAsyncDisposable
 
         for (var i = 0; i < MaxWorkers; i++)
             _workers.Add(Task.Run(WorkerLoopAsync));
+
+        _workers.Add(Task.Run(async () =>
+        {
+            while (!_shutdown.IsCancellationRequested)
+            {
+                PromoteScheduled();
+                try { await Task.Delay(TimeSpan.FromSeconds(10), _shutdown.Token); }
+                catch (OperationCanceledException) { break; }
+            }
+        }));
     }
 
     private async Task WorkerLoopAsync()
@@ -131,11 +141,34 @@ public sealed class JobQueue : IAsyncDisposable
 
     public void Enqueue(DownloadJob job)
     {
+        if (job.StartAt is { } startAt && startAt > DateTimeOffset.Now.AddSeconds(2))
+        {
+            job.Status = JobStatus.scheduled;
+            job.Stage = "scheduled";
+            _jobs[job.Id] = job;
+            Save(force: true);
+            return;
+        }
+
         job.Status = JobStatus.queued;
         job.Stage = "queued";
         _jobs[job.Id] = job;
         _channel.Writer.TryWrite(job);
         Save(force: true);
+    }
+
+    /// <summary>Moves scheduled jobs whose time has come into the queue.</summary>
+    private void PromoteScheduled()
+    {
+        var now = DateTimeOffset.Now;
+        foreach (var job in _jobs.Values.Where(j => j.Status == JobStatus.scheduled).ToList())
+        {
+            if (job.StartAt is { } startAt && startAt > now) continue;
+            job.Status = JobStatus.queued;
+            job.Stage = "queued";
+            _channel.Writer.TryWrite(job);
+            Save(force: true);
+        }
     }
 
     public void EnqueueMany(IEnumerable<DownloadJob> jobs)
@@ -153,7 +186,7 @@ public sealed class JobQueue : IAsyncDisposable
     {
         if (!_jobs.TryGetValue(id, out var job)) return false;
 
-        if (job.Status == JobStatus.queued)
+        if (job.Status is JobStatus.queued or JobStatus.scheduled)
         {
             job.Status = JobStatus.canceled;
             job.Stage = "done";
@@ -176,7 +209,7 @@ public sealed class JobQueue : IAsyncDisposable
     {
         if (!_jobs.TryGetValue(id, out var job)) return false;
 
-        if (job.Status == JobStatus.queued)
+        if (job.Status is JobStatus.queued or JobStatus.scheduled)
         {
             job.Status = JobStatus.paused;
             job.Stage = "paused";

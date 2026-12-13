@@ -125,8 +125,9 @@ public class YtDlpArgumentTests
         var clip = new DownloadJob { Url = "https://example.com/v", Segment = new SegmentRange { Start = 1, End = 2 } };
         var args = service.BuildDownloadArgs(clip, new AppSettingsModel(), "/tmp");
         var template = args[args.IndexOf("--output") + 1];
-        Assert.Contains("[clip]", template);
+        Assert.Contains("[clip ", template);
         Assert.Contains("%(ext)s", template);
+        Assert.Contains("00-00-01", template);
     }
 
     [Fact]

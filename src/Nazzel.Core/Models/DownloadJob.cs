@@ -17,7 +17,8 @@ public enum JobStatus
     done,
     error,
     canceled,
-    paused
+    paused,
+    scheduled
 }
 
 public sealed class SegmentRange
@@ -50,6 +51,8 @@ public sealed class DownloadJob
     public string CompressQuality { get; set; } = "balanced";
     public int? CompressMaxHeight { get; set; }
     public string AudioFormat { get; set; } = "mp3";
+    /// <summary>When the job should start. Null means now; a future time schedules it.</summary>
+    public DateTimeOffset? StartAt { get; set; }
     public JobStatus Status { get; set; } = JobStatus.queued;
     /// <summary>Machine readable stage: queued, download, merge, extract, compress, done.</summary>
     public string Stage { get; set; } = "queued";

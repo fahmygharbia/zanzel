@@ -135,5 +135,17 @@
   "btn.pause": "Pausar",
   "btn.resume": "Reanudar",
   "label.parallel": "Cuántos a la vez",
-  "ext.onVideo": "Descargar este vídeo"
+  "ext.onVideo": "Descargar este vídeo",
+  "settings.speed": "Límite de velocidad (KB/s, 0 = sin límite)",
+  "settings.subtitles": "Idiomas de subtítulos",
+  "settings.subtitlesHint": "Por ejemplo ar o ar,en. Déjalo vacío para no descargar subtítulos.",
+  "settings.embedSubs": "Incrustar subtítulos en el vídeo",
+  "settings.organize": "Cada sitio en su propia subcarpeta",
+  "settings.clipboard": "Vigilar el portapapeles",
+  "settings.notifications": "Avisarme al terminar",
+  "label.startAt": "Iniciar a las (opcional)",
+  "label.startAtHint": "Déjalo vacío para empezar ya.",
+  "status.scheduled": "Programado",
+  "stage.scheduled": "Esperando su hora",
+  "settings.javascript": "Para YouTube: instala un runtime de JavaScript (Deno) y usa las cookies del navegador."
 }

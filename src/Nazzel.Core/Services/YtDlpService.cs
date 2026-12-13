@@ -366,10 +366,27 @@ public sealed class YtDlpService
             "--socket-timeout", "20",
             "--concurrent-fragments", Math.Clamp(s.FragmentConcurrency, 1, 16).ToString(),
             "--paths", outputDir,
-            "--output", OutputTemplate(job)
+            "--output", OutputTemplate(job, s)
         };
 
         AddNetworkArgs(a, s);
+
+        if (s.SpeedLimitKbps > 0)
+        {
+            a.Add("--limit-rate");
+            a.Add($"{s.SpeedLimitKbps}K");
+        }
+
+        if (!string.IsNullOrWhiteSpace(s.SubtitleLanguage))
+        {
+            a.Add("--write-subs");
+            a.Add("--write-auto-subs");
+            a.Add("--sub-langs");
+            a.Add(s.SubtitleLanguage);
+            a.Add("--sub-format");
+            a.Add("srt/best");
+            if (s.EmbedSubtitles) a.Add("--embed-subs");
+        }
 
         if (!string.IsNullOrEmpty(_tools.Ffmpeg))
         {
@@ -448,7 +465,7 @@ public sealed class YtDlpService
         return "bv*+ba/b";
     }
 
-    private static string OutputTemplate(DownloadJob job)
+    private static string OutputTemplate(DownloadJob job, AppSettingsModel settings)
     {
         // The start time goes into the name so two clips of the same video never collide.
         var suffix = job.Segment is { IsValid: true } seg ? $" [clip {Hms(seg.Start).Replace(':', '-')}]" : "";
@@ -464,8 +481,13 @@ public sealed class YtDlpService
             : !string.IsNullOrEmpty(job.FormatId) ? $" {job.FormatId}"
             : "";
 
+        // Folder organisation: one subfolder per site, or per playlist when there is one.
+        var folder = !settings.OrganizeFolders ? ""
+            : job.PlaylistIndex is > 0 && job.PlaylistTitle is not null ? "%(playlist_title).60B/"
+            : "%(extractor_key)s/";
+
         if (job.PlaylistIndex is > 0 && job.PlaylistTitle is not null)
-            return "%(playlist_title).60B/%(playlist_index)03d - %(title).100B [%(id)s]" + quality + suffix + ".%(ext)s";
-        return "%(title).120B [%(id)s]" + quality + suffix + ".%(ext)s";
+            return folder + "%(playlist_index)03d - %(title).100B [%(id)s]" + quality + suffix + ".%(ext)s";
+        return folder + "%(title).120B [%(id)s]" + quality + suffix + ".%(ext)s";
     }
 }

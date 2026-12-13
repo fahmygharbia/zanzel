@@ -86,6 +86,15 @@ public sealed class AppSettingsModel
     public int FragmentConcurrency { get; set; } = 4;
     public string Proxy { get; set; } = "";
     public bool OpenFolderWhenDone { get; set; }
+    /// <summary>Download speed cap in KB/s. 0 means no limit.</summary>
+    public int SpeedLimitKbps { get; set; }
+    /// <summary>Subtitle languages to fetch, such as "ar" or "ar,en". Empty turns subtitles off.</summary>
+    public string SubtitleLanguage { get; set; } = "";
+    public bool EmbedSubtitles { get; set; } = true;
+    /// <summary>Put each site's downloads in its own subfolder.</summary>
+    public bool OrganizeFolders { get; set; } = true;
+    public bool WatchClipboard { get; set; }
+    public bool NotifyOnFinish { get; set; } = true;
 
     public void Normalize()
     {
@@ -104,6 +113,12 @@ public sealed class AppSettingsModel
         FfmpegPath ??= "";
         FfprobePath ??= "";
         Proxy ??= "";
+        SpeedLimitKbps = Math.Clamp(SpeedLimitKbps, 0, 1_000_000);
+        SubtitleLanguage ??= "";
+        SubtitleLanguage = new string(SubtitleLanguage
+            .Where(c => char.IsLetterOrDigit(c) || c == ',' || c == '-' || c == '.')
+            .ToArray()).Trim(',').ToLowerInvariant();
+        if (SubtitleLanguage.Length > 40) SubtitleLanguage = SubtitleLanguage[..40];
     }
 
     public SettingsDto ToDto() => new()
@@ -122,7 +137,13 @@ public sealed class AppSettingsModel
         Language = Language,
         FragmentConcurrency = FragmentConcurrency,
         Proxy = Proxy,
-        OpenFolderWhenDone = OpenFolderWhenDone
+        OpenFolderWhenDone = OpenFolderWhenDone,
+        SpeedLimitKbps = SpeedLimitKbps,
+        SubtitleLanguage = SubtitleLanguage,
+        EmbedSubtitles = EmbedSubtitles,
+        OrganizeFolders = OrganizeFolders,
+        WatchClipboard = WatchClipboard,
+        NotifyOnFinish = NotifyOnFinish
     };
 
     public void ApplyDto(SettingsDto dto)
@@ -142,5 +163,11 @@ public sealed class AppSettingsModel
         FragmentConcurrency = dto.FragmentConcurrency;
         Proxy = dto.Proxy;
         OpenFolderWhenDone = dto.OpenFolderWhenDone;
+        SpeedLimitKbps = dto.SpeedLimitKbps;
+        SubtitleLanguage = dto.SubtitleLanguage;
+        EmbedSubtitles = dto.EmbedSubtitles;
+        OrganizeFolders = dto.OrganizeFolders;
+        WatchClipboard = dto.WatchClipboard;
+        NotifyOnFinish = dto.NotifyOnFinish;
     }
 }

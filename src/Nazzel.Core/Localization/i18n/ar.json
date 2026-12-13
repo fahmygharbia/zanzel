@@ -135,5 +135,17 @@
   "btn.pause": "إيقاف مؤقت",
   "btn.resume": "استكمال",
   "label.parallel": "كم تنزيلًا يعمل في نفس الوقت",
-  "ext.onVideo": "نزّل هذا الفيديو"
+  "ext.onVideo": "نزّل هذا الفيديو",
+  "settings.speed": "حد السرعة (كيلوبايت/ثانية، 0 = بلا حد)",
+  "settings.subtitles": "لغات الترجمة",
+  "settings.subtitlesHint": "مثل ar أو ar,en. اتركه فارغًا بدون ترجمة.",
+  "settings.embedSubs": "دمج الترجمة داخل ملف الفيديو",
+  "settings.organize": "كل موقع في مجلد فرعي",
+  "settings.clipboard": "مراقبة الحافظة لالتقاط الروابط",
+  "settings.notifications": "إشعار عند انتهاء التنزيل",
+  "label.startAt": "وقت البدء (اختياري)",
+  "label.startAtHint": "اتركه فارغًا للبدء فورًا.",
+  "status.scheduled": "مجدول",
+  "stage.scheduled": "في انتظار موعده",
+  "settings.javascript": "ليوتيوب: ثبّت مشغّل جافاسكربت (Deno) واستخدم ملفات تعريف الارتباط من المتصفح."
 }

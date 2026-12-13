@@ -31,6 +31,7 @@ public sealed class ToolLocator
         YtDlp = Resolve(s.YtDlpPath, "yt-dlp");
         Ffmpeg = Resolve(s.FfmpegPath, "ffmpeg");
         Ffprobe = Resolve(s.FfprobePath, "ffprobe");
+        JsRuntime = Resolve(null, "deno") ?? Resolve(null, "node");
         // ffprobe normally ships beside ffmpeg; use it when PATH does not have it.
         if (Ffprobe is null && Ffmpeg is not null)
         {
@@ -38,6 +39,9 @@ public sealed class ToolLocator
             if (File.Exists(sibling)) Ffprobe = sibling;
         }
     }
+
+    /// <summary>yt-dlp needs a JavaScript runtime to work out YouTube's formats.</summary>
+    public string? JsRuntime { get; private set; }
 
     public List<string> MissingTools()
     {

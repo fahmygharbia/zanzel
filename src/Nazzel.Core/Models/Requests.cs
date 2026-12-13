@@ -20,6 +20,8 @@ public sealed class CreateJobsRequest
     public int? CompressMaxHeight { get; set; }
     public string? AudioFormat { get; set; }
     public bool PreciseCut { get; set; }
+    /// <summary>Optional ISO timestamp; the job waits until then.</summary>
+    public DateTimeOffset? StartAt { get; set; }
     public string? Title { get; set; }
     public string? PlaylistTitle { get; set; }
 }
@@ -41,6 +43,12 @@ public sealed class SettingsDto
     public int FragmentConcurrency { get; set; } = 4;
     public string Proxy { get; set; } = "";
     public bool OpenFolderWhenDone { get; set; }
+    public int SpeedLimitKbps { get; set; }
+    public string SubtitleLanguage { get; set; } = "";
+    public bool EmbedSubtitles { get; set; } = true;
+    public bool OrganizeFolders { get; set; } = true;
+    public bool WatchClipboard { get; set; }
+    public bool NotifyOnFinish { get; set; } = true;
 }
 
 public sealed class HealthDto
@@ -57,6 +65,7 @@ public sealed class HealthDto
     public string? YtDlpVersion { get; set; }
     public string? FfmpegVersion { get; set; }
     public List<string> MissingTools { get; set; } = new();
+    public string? JsRuntime { get; set; }
     public List<string> Platforms { get; set; } = new();
     public int ActiveJobs { get; set; }
     public int QueuedJobs { get; set; }

@@ -135,5 +135,17 @@
   "btn.pause": "Pause",
   "btn.resume": "Resume",
   "label.parallel": "How many run at the same time",
-  "ext.onVideo": "Download this video"
+  "ext.onVideo": "Download this video",
+  "settings.speed": "Speed limit (KB/s, 0 = no limit)",
+  "settings.subtitles": "Subtitle languages",
+  "settings.subtitlesHint": "Such as ar or ar,en. Leave empty for no subtitles.",
+  "settings.embedSubs": "Embed subtitles in the video file",
+  "settings.organize": "Put each site in its own subfolder",
+  "settings.clipboard": "Watch the clipboard for links",
+  "settings.notifications": "Notify me when a download finishes",
+  "label.startAt": "Start at (optional)",
+  "label.startAtHint": "Leave empty to start now.",
+  "status.scheduled": "Scheduled",
+  "stage.scheduled": "Waiting for its time",
+  "settings.javascript": "For YouTube: install a JavaScript runtime (Deno) and use browser cookies."
 }

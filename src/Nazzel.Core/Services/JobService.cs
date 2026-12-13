@@ -71,7 +71,8 @@ public sealed class JobService
             CompressMaxHeight = request.CompressMaxHeight,
             AudioFormat = request.AudioFormat is "m4a" or "opus" ? request.AudioFormat : "mp3",
             PlaylistIndex = string.IsNullOrWhiteSpace(url) && playlistIndex is > 0 ? playlistIndex : null,
-            PlaylistTitle = playlistTitle
+            PlaylistTitle = playlistTitle,
+            StartAt = request.StartAt
         };
         return job;
     }
