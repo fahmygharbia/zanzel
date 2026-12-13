@@ -137,6 +137,7 @@ $exe = Join-Path $AppDir "Zanzel.Api.exe"
 if (-not (Test-Path $exe)) { Write-Host "FAIL  the app was not built: $exe"; exit 1 }
 
 $env:ZANZEL_DATA = Join-Path $work "data"
+$env:ZANZEL_UI_SELFTEST = "1"   # the app reports what would stop the quality control being used
 $downloads = Join-Path $work "downloads"
 New-Item -ItemType Directory -Force -Path $env:ZANZEL_DATA, $downloads | Out-Null
 $logPath = Join-Path $env:ZANZEL_DATA "zanzel.log"
@@ -196,6 +197,25 @@ if (Test-Path -LiteralPath $logPath) {
         Check "page does not scroll horizontally" ($scroll -le ($client + 1)) ("scrollWidth {0} vs clientWidth {1}" -f $scroll, $client)
     } else {
         Check "page does not scroll horizontally" $false "no layout line in the log"
+    }
+}
+
+# --- the quality control is usable: nothing covers it, it has options ---
+if (Test-Path -LiteralPath $logPath) {
+    $uiLine = $null
+    for ($i = 0; $i -lt 30 -and -not $uiLine; $i++) {
+        Start-Sleep -Seconds 2
+        $uiLine = Select-String -Path $logPath -Pattern 'uitest: (.*)$' | Select-Object -Last 1
+    }
+    if ($uiLine) {
+        $json = $uiLine.Matches[0].Groups[1].Value
+        Write-Host "uitest: $json"
+        $ui = $json | ConvertFrom-Json
+        Check "the quality control has options" ($ui.options -gt 1) ("{0} options" -f $ui.options)
+        Check "nothing covers the quality control" ($ui.topIsSelect -eq $true) ("topmost element: {0}" -f $ui.topTag)
+        Check "the quality control accepts clicks" (($ui.pointerEvents -eq "auto") -and ($ui.disabled -eq $false) -and ($ui.visibility -eq "visible") -and ($ui.display -ne "none")) ("pointer-events {0}, disabled {1}, visibility {2}, display {3}" -f $ui.pointerEvents, $ui.disabled, $ui.visibility, $ui.display)
+    } else {
+        Check "the quality control reports its state" $false "no uitest line in the log"
     }
 }
 

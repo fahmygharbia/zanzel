@@ -114,6 +114,16 @@ internal static class DesktopHost
                     "JSON.stringify({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})");
                 var text = (layout ?? "").Trim().Trim('"').Replace("\\\"", "\"");
                 StartupLog.Write($"layout: {text}");
+
+                // Optional UI self-test, switched on by the Windows smoke test: fill the box,
+                // press Inspect, wait for the options, and report what would stop a person
+                // using the quality control.
+                if (Environment.GetEnvironmentVariable("ZANZEL_UI_SELFTEST") == "1")
+                {
+                    var script = SelfTestScript;
+                    var report = await web.ExecuteScriptAsync(script);
+                    StartupLog.Write($"uitest: {(report ?? "").Trim().Trim('"')}");
+                }
             }
             catch
             {
@@ -193,6 +203,48 @@ internal static class DesktopHost
         if (!int.TryParse(parts[2].Trim(), out var b)) return null;
         return Color.FromArgb(Math.Clamp(r, 0, 255), Math.Clamp(g, 0, 255), Math.Clamp(b, 0, 255));
     }
+
+
+    /// <summary>
+    /// Fills the paste box with a stream that needs a merge, presses Inspect, waits for the
+    /// quality control to appear, then reports whether anything covers it.
+    /// </summary>
+    private const string SelfTestScript = @"
+(async () => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const url = document.querySelector('#url-input');
+  const form = document.querySelector('#inspect-form');
+  if (!url || !form) return JSON.stringify({ step: 'no form' });
+  url.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  url.dispatchEvent(new Event('input', { bubbles: true }));
+  form.requestSubmit();
+  let select = null;
+  for (let i = 0; i < 40; i++) {
+    await wait(500);
+    const field = document.querySelector('#quality-field');
+    select = document.querySelector('#quality-select');
+    if (select && field && !field.hidden && select.options.length > 0) break;
+    select = null;
+  }
+  if (!select) return JSON.stringify({ step: 'no select' });
+  const r = select.getBoundingClientRect();
+  const cx = Math.round(r.left + r.width / 2);
+  const cy = Math.round(r.top + r.height / 2);
+  const top = document.elementFromPoint(cx, cy);
+  const cs = getComputedStyle(select);
+  return JSON.stringify({
+    step: 'ready',
+    options: select.options.length,
+    rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+    pointerEvents: cs.pointerEvents,
+    visibility: cs.visibility,
+    display: cs.display,
+    disabled: select.disabled,
+    topIsSelect: top === select,
+    topTag: top ? top.tagName + (top.id ? '#' + top.id : '') : null
+  });
+})()
+";
 
     private static void ShowFailure(Form window, string message, Exception ex)
     {
