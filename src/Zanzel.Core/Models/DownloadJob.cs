@@ -53,14 +53,14 @@ public sealed class DownloadJob
     public SegmentRange? Segment { get; set; }
     public bool PreciseCut { get; set; }
     public bool Compress { get; set; }
-    public string CompressQuality { get; set; } = "balanced";
+    public CompressQuality CompressQuality { get; set; } = CompressQuality.balanced;
     public int? CompressMaxHeight { get; set; }
-    public string AudioFormat { get; set; } = "mp3";
+    public AudioFormat AudioFormat { get; set; } = AudioFormat.mp3;
     /// <summary>When the job should start. Null means now; a future time schedules it.</summary>
     public DateTimeOffset? StartAt { get; set; }
     public JobStatus Status { get; set; } = JobStatus.queued;
-    /// <summary>Machine readable stage: queued, download, merge, extract, compress, done.</summary>
-    public string Stage { get; set; } = "queued";
+    /// <summary>Which step of its own pipeline the job is on.</summary>
+    public JobStage Stage { get; set; } = JobStage.queued;
     public double? Percent { get; set; }
     public long? DownloadedBytes { get; set; }
     public long? TotalBytes { get; set; }
@@ -69,7 +69,7 @@ public sealed class DownloadJob
     public string? FilePath { get; set; }
     public long? FileSize { get; set; }
     public string? Error { get; set; }
-    public string? ErrorCode { get; set; }
+    public JobErrorCode? ErrorCode { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
     public DateTimeOffset? StartedAt { get; set; }
     public DateTimeOffset? FinishedAt { get; set; }

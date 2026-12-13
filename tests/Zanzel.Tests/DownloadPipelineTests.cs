@@ -101,7 +101,7 @@ public class YtDlpArgumentTests
     public void AudioJobExtractsAudio()
     {
         var service = BuildService(out _);
-        var job = new DownloadJob { Url = "https://example.com/v", Kind = JobKind.audio, AudioFormat = "m4a" };
+        var job = new DownloadJob { Url = "https://example.com/v", Kind = JobKind.audio, AudioFormat = AudioFormat.m4a };
         var args = service.BuildDownloadArgs(job, new AppSettingsModel(), "/tmp");
         Assert.Contains("--extract-audio", args);
         Assert.Equal("m4a", args[args.IndexOf("--audio-format") + 1]);
@@ -168,7 +168,7 @@ public class ErrorMappingTests
     public void MapsYtDlpErrorsToCodes(string output, string expected)
     {
         var (code, message) = YtDlpService.MapError(output);
-        Assert.Equal(expected, code);
+        Assert.Equal(expected, code.ToString());
         Assert.False(string.IsNullOrWhiteSpace(message));
     }
 }
@@ -227,7 +227,7 @@ public class JobServiceTests
                 .ToList()
         };
         var error = Assert.Throws<ZanzelException>(() => new JobService().Create(request));
-        Assert.Equal("too_many_items", error.Code);
+        Assert.Equal(JobErrorCode.too_many_items, error.Code);
     }
 
     [Fact]
@@ -239,13 +239,13 @@ public class JobServiceTests
             Segment = new SegmentRange { Start = 30, End = 10 }
         };
         var error = Assert.Throws<ZanzelException>(() => new JobService().Create(request));
-        Assert.Equal("bad_segment", error.Code);
+        Assert.Equal(JobErrorCode.bad_segment, error.Code);
     }
 
     [Fact]
     public void RejectsAnEmptyUrl()
     {
         var error = Assert.Throws<ZanzelException>(() => new JobService().Create(new CreateJobsRequest()));
-        Assert.Equal("bad_url", error.Code);
+        Assert.Equal(JobErrorCode.bad_url, error.Code);
     }
 }

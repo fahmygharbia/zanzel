@@ -7,13 +7,17 @@ namespace Zanzel.Core.Services;
 /// <summary>An error with a stable code the UI can translate.</summary>
 public sealed class ZanzelException : Exception
 {
-    public ZanzelException(string code, string message, string? detail = null) : base(message)
+    public ZanzelException(JobErrorCode code, string message, string? detail = null) : base(message)
     {
         Code = code;
         Detail = detail;
     }
 
-    public string Code { get; }
+    /// <summary>The reason, as a value.</summary>
+    public JobErrorCode Code { get; }
+
+    /// <summary>The same reason as the name that travels over the API.</summary>
+    public string CodeName => Code.ToString();
     public string? Detail { get; }
 }
 
@@ -75,11 +79,11 @@ public sealed class YtDlpService
     public async Task<MediaInfo> InspectAsync(string url, CancellationToken ct)
     {
         url = (url ?? "").Trim();
-        if (url.Length == 0) throw new ZanzelException("bad_url", "No URL was given.");
+        if (url.Length == 0) throw new ZanzelException(JobErrorCode.bad_url, "No URL was given.");
         if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
             !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            if (!File.Exists(url)) throw new ZanzelException("bad_url", "Only http and https URLs are supported.");
+            if (!File.Exists(url)) throw new ZanzelException(JobErrorCode.bad_url, "Only http and https URLs are supported.");
         }
 
         var cached = _cache.Get(url);
@@ -135,7 +139,7 @@ public sealed class YtDlpService
         }
 
         if (!_tools.YtDlpReady)
-            throw new ZanzelException("tool_missing", "yt-dlp was not found on this computer.");
+            throw new ZanzelException(JobErrorCode.tool_missing, "yt-dlp was not found on this computer.");
 
         var args = new List<string> { "--dump-single-json", "--flat-playlist", "--no-warnings", "--socket-timeout", "20", "--retries", "3" };
         AddNetworkArgs(args, _settings.Current);
@@ -155,7 +159,7 @@ public sealed class YtDlpService
         }
         catch (JsonException ex)
         {
-            throw new ZanzelException("parse_failed", "Could not read the site's metadata.", ex.Message);
+            throw new ZanzelException(JobErrorCode.parse_failed, "Could not read the site's metadata.", ex.Message);
         }
 
         _cache.Set(url, info);
@@ -359,32 +363,32 @@ public sealed class YtDlpService
         => string.IsNullOrWhiteSpace(value) ? null : value.Length <= max ? value : value[..max] + "…";
 
     /// <summary>Turns yt-dlp's stderr into a code the UI can translate plus a readable line.</summary>
-    public static (string Code, string Message) MapError(string output)
+    public static (JobErrorCode Code, string Message) MapError(string output)
     {
         var text = output ?? "";
         bool Has(params string[] needles) => needles.Any(n => text.Contains(n, StringComparison.OrdinalIgnoreCase));
 
         if (Has("Sign in to confirm", "not a bot", "confirm you’re not a bot", "confirm you're not a bot"))
-            return ("bot_check", "The site asked for a human check (bot verification). Use the browser-cookies option in settings, or try again later.");
+            return (JobErrorCode.bot_check, "The site asked for a human check (bot verification). Use the browser-cookies option in settings, or try again later.");
         if (Has("impersonat"))
-            return ("impersonation", "This site needs yt-dlp's impersonation support (the curl_cffi extra) to answer.");
+            return (JobErrorCode.impersonation, "This site needs yt-dlp's impersonation support (the curl_cffi extra) to answer.");
         if (Has("Private video", "login required", "Sign in to confirm your age", "This video is private"))
-            return ("private", "This item is private or needs a signed-in account.");
+            return (JobErrorCode.@private, "This item is private or needs a signed-in account.");
         if (Has("Unsupported URL"))
-            return ("unsupported_url", "This link is not something yt-dlp can download.");
+            return (JobErrorCode.unsupported_url, "This link is not something yt-dlp can download.");
         if (Has("Video unavailable", "This video is unavailable", "removed by the uploader", "does not exist"))
-            return ("unavailable", "The item is unavailable, removed, or blocked in this region.");
+            return (JobErrorCode.unavailable, "The item is unavailable, removed, or blocked in this region.");
         if (Has("HTTP Error 403", "403 Forbidden"))
-            return ("forbidden", "The site refused the download (403). Cookies from the browser often fix this.");
+            return (JobErrorCode.forbidden, "The site refused the download (403). Cookies from the browser often fix this.");
         if (Has("HTTP Error 404", "404 Not Found"))
-            return ("not_found", "The page or file was not found (404).");
+            return (JobErrorCode.not_found, "The page or file was not found (404).");
         if (Has("ffmpeg", "not found") || Has("ffprobe", "not found"))
-            return ("ffmpeg_missing", "ffmpeg was not found, so the download could not be finished.");
+            return (JobErrorCode.ffmpeg_missing, "ffmpeg was not found, so the download could not be finished.");
         if (Has("timed out", "getaddrinfo", "Connection refused", "Temporary failure in name resolution", "Failed to resolve"))
-            return ("network", "The network request failed. Check the connection, or set a proxy in settings.");
+            return (JobErrorCode.network, "The network request failed. Check the connection, or set a proxy in settings.");
         if (Has("Requested format is not available"))
-            return ("format_unavailable", "That quality is not available for this item. Pick another one.");
-        return ("download_failed", "The download failed.");
+            return (JobErrorCode.format_unavailable, "That quality is not available for this item. Pick another one.");
+        return (JobErrorCode.download_failed, "The download failed.");
     }
 
     /// <summary>Full yt-dlp command line for one job.</summary>
@@ -454,7 +458,7 @@ public sealed class YtDlpService
             a.Add("ba/b");
             a.Add("--extract-audio");
             a.Add("--audio-format");
-            a.Add(NormalizeAudioFormat(job.AudioFormat));
+            a.Add(job.AudioFormat.ToString());
             a.Add("--audio-quality");
             a.Add("0");
         }
@@ -476,9 +480,6 @@ public sealed class YtDlpService
         a.Add(job.Url);
         return a;
     }
-
-    private static string NormalizeAudioFormat(string? format)
-        => format is "m4a" or "opus" or "mp3" ? format : "mp3";
 
     public static string Hms(double seconds)
     {

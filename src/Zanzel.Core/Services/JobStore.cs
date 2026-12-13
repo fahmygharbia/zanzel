@@ -34,7 +34,7 @@ public sealed class JobStore
         foreach (var job in jobs.Where(j => j.Status is JobStatus.running or JobStatus.queued))
         {
             job.Status = JobStatus.paused;
-            job.Stage = "paused";
+            job.Stage = JobStage.paused;
             job.SpeedBytes = null;
             job.EtaSeconds = null;
             job.Error = null;

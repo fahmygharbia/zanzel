@@ -125,10 +125,10 @@ public sealed class DirectDownloader
             // Turn HTTP failures into the same codes the rest of the app speaks.
             var code = response.StatusCode switch
             {
-                HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized => "forbidden",
-                HttpStatusCode.NotFound or HttpStatusCode.Gone => "not_found",
-                HttpStatusCode.TooManyRequests => "rate_limited",
-                _ => "download_failed"
+                HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized => JobErrorCode.forbidden,
+                HttpStatusCode.NotFound or HttpStatusCode.Gone => JobErrorCode.not_found,
+                HttpStatusCode.TooManyRequests => JobErrorCode.rate_limited,
+                _ => JobErrorCode.download_failed
             };
             throw new ZanzelException(code, $"The site answered {(int)response.StatusCode} {response.ReasonPhrase}.");
         }

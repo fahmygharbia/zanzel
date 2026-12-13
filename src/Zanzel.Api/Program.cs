@@ -328,7 +328,7 @@ catch (IOException ex)
 }
 
 static IResult Fail(ZanzelException ex)
-    => Results.Json(ApiError.Create(ex.Code, ex.Message, ex.Detail), Json.ApiOptions, "application/json", 400);
+    => Results.Json(ApiError.Create(ex.CodeName, ex.Message, ex.Detail), Json.ApiOptions, "application/json", 400);
 
 static IResult Fail500(Exception ex)
     => Results.Json(ApiError.Create("server_error", ex.Message), Json.ApiOptions, "application/json", 500);

@@ -104,7 +104,7 @@ public sealed class JobQueue : IAsyncDisposable
         catch (OperationCanceledException)
         {
             job.Status = JobStatus.canceled;
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.FinishedAt = DateTimeOffset.Now;
         }
         catch (Exception ex)
@@ -112,9 +112,9 @@ public sealed class JobQueue : IAsyncDisposable
             // Belt and braces: the runner already handles its own errors, but a job must
             // never take the queue down with it.
             job.Status = JobStatus.error;
-            job.ErrorCode = "download_failed";
+            job.ErrorCode = JobErrorCode.download_failed;
             job.Error = ex.Message;
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.FinishedAt = DateTimeOffset.Now;
         }
         finally
@@ -126,7 +126,7 @@ public sealed class JobQueue : IAsyncDisposable
             if (_pauseRequested.TryRemove(job.Id, out _))
             {
                 job.Status = JobStatus.paused;
-                job.Stage = "paused";
+                job.Stage = JobStage.paused;
                 job.Percent = job.Percent;
                 job.SpeedBytes = null;
                 job.EtaSeconds = null;
@@ -144,14 +144,14 @@ public sealed class JobQueue : IAsyncDisposable
         if (job.StartAt is { } startAt && startAt > DateTimeOffset.Now.AddSeconds(2))
         {
             job.Status = JobStatus.scheduled;
-            job.Stage = "scheduled";
+            job.Stage = JobStage.scheduled;
             _jobs[job.Id] = job;
             Save(force: true);
             return;
         }
 
         job.Status = JobStatus.queued;
-        job.Stage = "queued";
+        job.Stage = JobStage.queued;
         _jobs[job.Id] = job;
         _channel.Writer.TryWrite(job);
         Save(force: true);
@@ -165,7 +165,7 @@ public sealed class JobQueue : IAsyncDisposable
         {
             if (job.StartAt is { } startAt && startAt > now) continue;
             job.Status = JobStatus.queued;
-            job.Stage = "queued";
+            job.Stage = JobStage.queued;
             _channel.Writer.TryWrite(job);
             Save(force: true);
         }
@@ -189,7 +189,7 @@ public sealed class JobQueue : IAsyncDisposable
         if (job.Status is JobStatus.queued or JobStatus.scheduled)
         {
             job.Status = JobStatus.canceled;
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.FinishedAt = DateTimeOffset.Now;
             Save(force: true);
             return true;
@@ -212,7 +212,7 @@ public sealed class JobQueue : IAsyncDisposable
         if (job.Status is JobStatus.queued or JobStatus.scheduled)
         {
             job.Status = JobStatus.paused;
-            job.Stage = "paused";
+            job.Stage = JobStage.paused;
             Save(force: true);
             return true;
         }
@@ -227,7 +227,7 @@ public sealed class JobQueue : IAsyncDisposable
         }
 
         job.Status = JobStatus.paused;
-        job.Stage = "paused";
+        job.Stage = JobStage.paused;
         Save(force: true);
         return true;
     }
@@ -242,7 +242,7 @@ public sealed class JobQueue : IAsyncDisposable
         _pauseRequested.TryRemove(id, out _);
 
         job.Status = JobStatus.queued;
-        job.Stage = "queued";
+        job.Stage = JobStage.queued;
         job.Percent = null;
         job.DownloadedBytes = null;
         job.TotalBytes = null;

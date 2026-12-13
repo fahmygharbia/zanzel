@@ -10,7 +10,7 @@ public sealed class JobService
     public List<DownloadJob> Create(CreateJobsRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Url))
-            throw new ZanzelException("bad_url", "No URL was given.");
+            throw new ZanzelException(JobErrorCode.bad_url, "No URL was given.");
 
         var kind = request.Kind?.ToLowerInvariant() switch
         {
@@ -22,7 +22,7 @@ public sealed class JobService
         if (request.Segment is { } segment)
         {
             if (!segment.IsValid)
-                throw new ZanzelException("bad_segment", "The end of the segment must come after its start.");
+                throw new ZanzelException(JobErrorCode.bad_segment, "The end of the segment must come after its start.");
         }
 
         var jobs = new List<DownloadJob>();
@@ -33,7 +33,7 @@ public sealed class JobService
         if (selected is { Count: > 0 })
         {
             if (selected.Count > MaxItemsPerRequest)
-                throw new ZanzelException("too_many_items", $"Select at most {MaxItemsPerRequest} items.");
+                throw new ZanzelException(JobErrorCode.too_many_items, $"Select at most {MaxItemsPerRequest} items.");
 
             foreach (var entry in selected)
             {
@@ -73,9 +73,9 @@ public sealed class JobService
             Segment = request.Segment is { IsValid: true } ? request.Segment : null,
             PreciseCut = request.PreciseCut,
             Compress = request.Compress,
-            CompressQuality = request.CompressQuality is "high" or "small" ? request.CompressQuality : "balanced",
+            CompressQuality = Vocabulary.ParseCompressQuality(request.CompressQuality),
             CompressMaxHeight = request.CompressMaxHeight,
-            AudioFormat = request.AudioFormat is "m4a" or "opus" ? request.AudioFormat : "mp3",
+            AudioFormat = Vocabulary.ParseAudioFormat(request.AudioFormat),
             PlaylistIndex = string.IsNullOrWhiteSpace(url) && playlistIndex is > 0 ? playlistIndex : null,
             PlaylistTitle = playlistTitle,
             StartAt = request.StartAt,

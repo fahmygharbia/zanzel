@@ -65,17 +65,17 @@ public sealed class FfmpegService
         }
     }
 
-    public static int CrfFor(string? quality) => quality switch
+    public static int CrfFor(CompressQuality quality) => quality switch
     {
-        "high" => 20,
-        "small" => 29,
+        CompressQuality.high => 20,
+        CompressQuality.small => 29,
         _ => 24
     };
 
-    public static string AudioBitrateFor(string? quality) => quality switch
+    public static string AudioBitrateFor(CompressQuality quality) => quality switch
     {
-        "high" => "192k",
-        "small" => "96k",
+        CompressQuality.high => "192k",
+        CompressQuality.small => "96k",
         _ => "128k"
     };
 
@@ -115,7 +115,7 @@ public sealed class FfmpegService
         CancellationToken ct)
     {
         if (!_tools.FfmpegReady)
-            throw new ZanzelException("ffmpeg_missing", "ffmpeg was not found, so compression cannot run.");
+            throw new ZanzelException(JobErrorCode.ffmpeg_missing, "ffmpeg was not found, so compression cannot run.");
 
         var dir = Path.GetDirectoryName(inputPath) ?? settings.ProjectFolder;
         var ext = Path.GetExtension(inputPath);
@@ -181,7 +181,7 @@ public sealed class FfmpegService
         {
             TryDelete(tempPath);
             var (code, message) = YtDlpService.MapError(result.StdErr);
-            throw new ZanzelException(code == "download_failed" ? "compress_failed" : code,
+            throw new ZanzelException(code == JobErrorCode.download_failed ? JobErrorCode.compress_failed : code,
                 "Compression failed.", result.ErrorTail());
         }
 
@@ -214,7 +214,7 @@ public sealed class FfmpegService
         CancellationToken ct)
     {
         if (!_tools.FfmpegReady)
-            throw new ZanzelException("ffmpeg_missing", "ffmpeg was not found, so the clip cannot be cut.");
+            throw new ZanzelException(JobErrorCode.ffmpeg_missing, "ffmpeg was not found, so the clip cannot be cut.");
 
         var dir = Path.GetDirectoryName(inputPath) ?? ".";
         var ext = Path.GetExtension(inputPath);
@@ -267,7 +267,7 @@ public sealed class FfmpegService
         if (result.ExitCode != 0 || !File.Exists(writePath))
         {
             TryDelete(writePath);
-            throw new ZanzelException("trim_failed", "Cutting the clip failed.", result.ErrorTail());
+            throw new ZanzelException(JobErrorCode.trim_failed, "Cutting the clip failed.", result.ErrorTail());
         }
 
         if (replaceInPlace)

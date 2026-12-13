@@ -10,7 +10,7 @@ public class QueueBehaviourTests
     {
         var jobs = new List<DownloadJob>
         {
-            new() { Status = JobStatus.running, Stage = "download" },
+            new() { Status = JobStatus.running, Stage = JobStage.download },
             new() { Status = JobStatus.queued },
             new() { Status = JobStatus.done }
         };
@@ -18,7 +18,7 @@ public class QueueBehaviourTests
         JobStore.MarkInterrupted(jobs);
 
         Assert.Equal(JobStatus.paused, jobs[0].Status);
-        Assert.Equal("paused", jobs[0].Stage);
+        Assert.Equal(JobStage.paused, jobs[0].Stage);
         Assert.Null(jobs[0].Error);
         Assert.Equal(JobStatus.paused, jobs[1].Status);
         Assert.Equal(JobStatus.done, jobs[2].Status);

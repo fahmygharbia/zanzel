@@ -30,7 +30,7 @@ public sealed class JobRunner
 
         job.Status = JobStatus.running;
         job.StartedAt = DateTimeOffset.Now;
-        job.Stage = "download";
+        job.Stage = JobStage.download;
         job.Percent = 0;
         job.Error = null;
         job.ErrorCode = null;
@@ -38,7 +38,7 @@ public sealed class JobRunner
         try
         {
             if (job.Kind != JobKind.file && !_tools.YtDlpReady)
-                throw new ZanzelException("tool_missing", "yt-dlp was not found on this computer.");
+                throw new ZanzelException(JobErrorCode.tool_missing, "yt-dlp was not found on this computer.");
 
             var folder = settings.FolderFor(job.Category);
             Directory.CreateDirectory(folder);
@@ -56,7 +56,7 @@ public sealed class JobRunner
 
             if (job.Compress)
             {
-                job.Stage = "compress";
+                job.Stage = JobStage.compress;
                 job.Percent = 0;
                 job.DownloadedBytes = null;
                 job.TotalBytes = null;
@@ -72,7 +72,7 @@ public sealed class JobRunner
             job.FilePath = file;
             job.FileSize = new FileInfo(file).Length;
             job.Percent = 100;
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.Status = JobStatus.done;
             job.FinishedAt = DateTimeOffset.Now;
 
@@ -90,17 +90,17 @@ public sealed class JobRunner
             job.ErrorCode = ex.Code;
             if (!string.IsNullOrWhiteSpace(ex.Detail)) job.AddLog(ex.Detail!);
             StartupLog.Write($"job {job.Id} failed: {ex.Code}: {ex.Message} | {FirstLine(ex.Detail)}");
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.FinishedAt = DateTimeOffset.Now;
         }
         catch (Exception ex)
         {
             job.Status = JobStatus.error;
             job.Error = ex.Message;
-            job.ErrorCode = "download_failed";
+            job.ErrorCode = JobErrorCode.download_failed;
             job.AddLog(ex.ToString());
             StartupLog.Write($"job {job.Id} failed with {ex.GetType().Name} 0x{ex.HResult:X8}: {ex.Message}");
-            job.Stage = "done";
+            job.Stage = JobStage.done;
             job.FinishedAt = DateTimeOffset.Now;
         }
     }
@@ -120,7 +120,7 @@ public sealed class JobRunner
         if (actual <= wanted + 2.0) return file;
 
         job.AddLog($"clip arrived {actual:0.0}s long; cutting it again to {wanted:0}s");
-        job.Stage = "merge";
+        job.Stage = JobStage.merge;
         job.Percent = 0;
 
         try
@@ -131,13 +131,13 @@ public sealed class JobRunner
             // TrimAsync rewrites the file in place when the name is already right, so only
             // delete the old file when it really is a different file.
             if (!string.Equals(precise, file, StringComparison.OrdinalIgnoreCase)) TryDelete(file);
-            job.Stage = "download";
+            job.Stage = JobStage.download;
             return precise;
         }
         catch
         {
             job.AddLog("could not tighten the clip; keeping the longer cut");
-            job.Stage = "download";
+            job.Stage = JobStage.download;
             return file;
         }
     }
@@ -145,7 +145,7 @@ public sealed class JobRunner
     /// <summary>A plain file: image, document, archive, installer.</summary>
     private async Task<string?> DownloadFileAsync(DownloadJob job, string folder, CancellationToken ct)
     {
-        job.Stage = "download";
+        job.Stage = JobStage.download;
 
         var probe = await _direct.ProbeAsync(job.Url, ct);
         var info = probe ?? new DirectFileInfo(
@@ -203,9 +203,9 @@ public sealed class JobRunner
 
                 var full = ResolveOutputFile(job, folder);
                 if (full is null)
-                    throw new ZanzelException("download_failed", "Finished but no file appeared.", result.ErrorTail());
+                    throw new ZanzelException(JobErrorCode.download_failed, "Finished but no file appeared.", result.ErrorTail());
 
-                job.Stage = "merge";
+                job.Stage = JobStage.merge;
                 job.Percent = 0;
                 var clip = await _ffmpeg.TrimAsync(full, job.Segment!, job.PreciseCut,
                     percent => job.Percent = percent, ct);
@@ -219,7 +219,7 @@ public sealed class JobRunner
 
         var path = ResolveOutputFile(job, folder);
         if (path is null)
-            throw new ZanzelException("download_failed", "Finished but no file appeared.", result.ErrorTail());
+            throw new ZanzelException(JobErrorCode.download_failed, "Finished but no file appeared.", result.ErrorTail());
         return path;
     }
 
@@ -263,17 +263,17 @@ public sealed class JobRunner
 
         if (line.StartsWith("[Merger]", StringComparison.Ordinal) || line.Contains("Merging formats", StringComparison.Ordinal))
         {
-            job.Stage = "merge";
+            job.Stage = JobStage.merge;
             job.Percent = null;
         }
         else if (line.StartsWith("[ExtractAudio]", StringComparison.Ordinal))
         {
-            job.Stage = "extract";
+            job.Stage = JobStage.extract;
             job.Percent = null;
         }
         else if (line.StartsWith("[FixupM3u8]", StringComparison.Ordinal) || line.StartsWith("[FixupM4a]", StringComparison.Ordinal))
         {
-            job.Stage = "merge";
+            job.Stage = JobStage.merge;
         }
         else if (line.StartsWith("ERROR:", StringComparison.Ordinal))
         {
@@ -318,7 +318,7 @@ public sealed class JobRunner
     private static void MarkCanceled(DownloadJob job)
     {
         job.Status = JobStatus.canceled;
-        job.Stage = "done";
+        job.Stage = JobStage.done;
         job.Percent = null;
         job.SpeedBytes = null;
         job.EtaSeconds = null;
