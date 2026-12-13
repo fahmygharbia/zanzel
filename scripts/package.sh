@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds everything a person downloads:
-#   release/Zanzel-1.0.0-x64.msi   the installer (one thing to double-click)
+#   release/Zanzel-1.0.1-x64.msi   the installer (one thing to double-click)
 #   release/Zanzel-win-x64.zip     the portable folder, for anyone who prefers it
 #   release/Zanzel-source.zip      the repository, to push to GitHub
 set -e
@@ -49,7 +49,7 @@ python3 scripts/make-installer.py
 echo "== MSI =="
 # wixl is from msitools: "apt install wixl" (Debian/Ubuntu) or "pacman -S msitools" (MSYS2).
 if command -v wixl >/dev/null 2>&1; then
-  wixl -a x64 -o "$OUT/Zanzel-1.0.0-x64.msi" installer/Zanzel.wxs 2>&1 | tail -8
+  wixl -a x64 -o "$OUT/Zanzel-1.0.1-x64.msi" installer/Zanzel.wxs 2>&1 | tail -8
 else
   echo "wixl not found - skipping the MSI (install wixl, or build on Windows with WiX 3.14)"
 fi

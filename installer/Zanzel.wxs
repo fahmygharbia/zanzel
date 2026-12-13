@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="Zanzel" Language="1033" Version="1.0.0"
+  <Product Id="*" Name="Zanzel" Language="1033" Version="1.0.1"
            Manufacturer="Fahmy Gharbia" UpgradeCode="B3E1C1B4-6C0E-4C6F-9A3B-1F2D3E4A5B60">
     <Package Id="*" Description="Zanzel - download anything from any public link, organized by type."
-             Manufacturer="Fahmy Gharbia" Comments="Zanzel 1.0.0 (x64)"
+             Manufacturer="Fahmy Gharbia" Comments="Zanzel 1.0.1 (x64)"
              InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
     <Icon Id="ZanzelIcon" SourceFile="../release/payload/app/app.ico" />
     <Property Id="ARPPRODUCTICON" Value="ZanzelIcon" />
