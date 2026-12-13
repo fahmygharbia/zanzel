@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Nazzel.Core</RootNamespace>
+    <AssemblyName>Nazzel.Core</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- One JSON file per language. Add a file to add a language. -->
+    <EmbeddedResource Include="Localization/i18n/*.json" />
+  </ItemGroup>
+
+</Project>
