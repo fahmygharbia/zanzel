@@ -129,5 +129,11 @@
   "tray.exit": "خروج",
   "tray.notInstalled": "لم يتم العثور على ملفات خدمة نزّل بجوار البرنامج.",
   "tray.starting": "جارٍ تشغيل نزّل…",
-  "tray.failed": "تعذّر تشغيل نزّل. شغّل start-nazzel.bat لرؤية الخطأ."
+  "tray.failed": "تعذّر تشغيل نزّل. شغّل start-nazzel.bat لرؤية الخطأ.",
+  "status.paused": "متوقف مؤقتًا",
+  "stage.paused": "متوقف مؤقتًا",
+  "btn.pause": "إيقاف مؤقت",
+  "btn.resume": "استكمال",
+  "label.parallel": "كم تنزيلًا يعمل في نفس الوقت",
+  "ext.onVideo": "نزّل هذا الفيديو"
 }

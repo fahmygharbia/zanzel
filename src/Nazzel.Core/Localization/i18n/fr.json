@@ -129,5 +129,11 @@
   "tray.exit": "Quitter",
   "tray.notInstalled": "Les fichiers du service Nazzel sont introuvables à côté de cette app.",
   "tray.starting": "Démarrage de Nazzel…",
-  "tray.failed": "Nazzel n'a pas pu démarrer. Lancez start-nazzel.bat pour voir l'erreur."
+  "tray.failed": "Nazzel n'a pas pu démarrer. Lancez start-nazzel.bat pour voir l'erreur.",
+  "status.paused": "En pause",
+  "stage.paused": "En pause",
+  "btn.pause": "Mettre en pause",
+  "btn.resume": "Reprendre",
+  "label.parallel": "Combien en même temps",
+  "ext.onVideo": "Télécharger cette vidéo"
 }

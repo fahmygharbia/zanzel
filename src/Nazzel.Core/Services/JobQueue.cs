@@ -10,7 +10,7 @@ namespace Nazzel.Core.Services;
 /// </summary>
 public sealed class JobQueue : IAsyncDisposable
 {
-    private const int MaxWorkers = 8;
+    private const int MaxWorkers = 10;
 
     private readonly Channel<DownloadJob> _channel = Channel.CreateUnbounded<DownloadJob>(new UnboundedChannelOptions
     {
@@ -20,6 +20,7 @@ public sealed class JobQueue : IAsyncDisposable
 
     private readonly ConcurrentDictionary<string, DownloadJob> _jobs = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _running = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, bool> _pauseRequested = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate;
     private readonly JobRunner _runner;
     private readonly SettingsStore _settings;
@@ -46,8 +47,9 @@ public sealed class JobQueue : IAsyncDisposable
         settings.Changed += next => AdjustConcurrency(next.Concurrency);
     }
 
-    public int ActiveCount => _jobs.Values.Count(j => j.Status == JobStatus.Running);
-    public int QueuedCount => _jobs.Values.Count(j => j.Status == JobStatus.Queued);
+    public int ActiveCount => _jobs.Values.Count(j => j.Status == JobStatus.running);
+    public int QueuedCount => _jobs.Values.Count(j => j.Status == JobStatus.queued);
+    public int PausedCount => _jobs.Values.Count(j => j.Status == JobStatus.paused);
 
     public void Start()
     {
@@ -81,7 +83,7 @@ public sealed class JobQueue : IAsyncDisposable
 
     private async Task RunJobAsync(DownloadJob job)
     {
-        if (job.Status != JobStatus.Queued) return;
+        if (job.Status != JobStatus.queued) return;
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
         _running[job.Id] = cts;
@@ -91,7 +93,7 @@ public sealed class JobQueue : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            job.Status = JobStatus.Canceled;
+            job.Status = JobStatus.canceled;
             job.Stage = "done";
             job.FinishedAt = DateTimeOffset.Now;
         }
@@ -99,7 +101,7 @@ public sealed class JobQueue : IAsyncDisposable
         {
             // Belt and braces: the runner already handles its own errors, but a job must
             // never take the queue down with it.
-            job.Status = JobStatus.Error;
+            job.Status = JobStatus.error;
             job.ErrorCode = "download_failed";
             job.Error = ex.Message;
             job.Stage = "done";
@@ -108,13 +110,28 @@ public sealed class JobQueue : IAsyncDisposable
         finally
         {
             _running.TryRemove(job.Id, out _);
+
+            // A pause is a cancel with a bookmark: the partial file stays and the job can
+            // pick up where it stopped, even after the app is restarted.
+            if (_pauseRequested.TryRemove(job.Id, out _))
+            {
+                job.Status = JobStatus.paused;
+                job.Stage = "paused";
+                job.Percent = job.Percent;
+                job.SpeedBytes = null;
+                job.EtaSeconds = null;
+                job.Error = null;
+                job.ErrorCode = null;
+                job.FinishedAt = null;
+            }
+
             Save(force: true);
         }
     }
 
     public void Enqueue(DownloadJob job)
     {
-        job.Status = JobStatus.Queued;
+        job.Status = JobStatus.queued;
         job.Stage = "queued";
         _jobs[job.Id] = job;
         _channel.Writer.TryWrite(job);
@@ -136,9 +153,9 @@ public sealed class JobQueue : IAsyncDisposable
     {
         if (!_jobs.TryGetValue(id, out var job)) return false;
 
-        if (job.Status == JobStatus.Queued)
+        if (job.Status == JobStatus.queued)
         {
-            job.Status = JobStatus.Canceled;
+            job.Status = JobStatus.canceled;
             job.Stage = "done";
             job.FinishedAt = DateTimeOffset.Now;
             Save(force: true);
@@ -154,12 +171,44 @@ public sealed class JobQueue : IAsyncDisposable
         return false;
     }
 
+    /// <summary>Stops a running job but keeps its partial file so it can resume later.</summary>
+    public bool Pause(string id)
+    {
+        if (!_jobs.TryGetValue(id, out var job)) return false;
+
+        if (job.Status == JobStatus.queued)
+        {
+            job.Status = JobStatus.paused;
+            job.Stage = "paused";
+            Save(force: true);
+            return true;
+        }
+
+        if (job.Status != JobStatus.running) return false;
+
+        _pauseRequested[id] = true;
+        if (_running.TryGetValue(id, out var cts))
+        {
+            try { cts.Cancel(); } catch { }
+            return true;
+        }
+
+        job.Status = JobStatus.paused;
+        job.Stage = "paused";
+        Save(force: true);
+        return true;
+    }
+
+    /// <summary>Queues a paused, failed or canceled job again. Partial files are reused.</summary>
+    public DownloadJob? Resume(string id) => Retry(id);
+
     public DownloadJob? Retry(string id)
     {
         if (!_jobs.TryGetValue(id, out var job)) return null;
-        if (job.Status is JobStatus.Queued or JobStatus.Running) return job;
+        if (job.Status is JobStatus.queued or JobStatus.running) return job;
+        _pauseRequested.TryRemove(id, out _);
 
-        job.Status = JobStatus.Queued;
+        job.Status = JobStatus.queued;
         job.Stage = "queued";
         job.Percent = null;
         job.DownloadedBytes = null;
@@ -182,7 +231,7 @@ public sealed class JobQueue : IAsyncDisposable
     public int ClearFinished()
     {
         var removed = 0;
-        foreach (var job in _jobs.Values.Where(j => j.Status is JobStatus.Done or JobStatus.Error or JobStatus.Canceled).ToList())
+        foreach (var job in _jobs.Values.Where(j => j.Status is JobStatus.done or JobStatus.error or JobStatus.canceled).ToList())
         {
             if (_jobs.TryRemove(job.Id, out _)) removed++;
         }

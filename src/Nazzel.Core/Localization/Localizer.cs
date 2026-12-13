@@ -16,7 +16,7 @@ public sealed class Localizer
 
     public static readonly string[] PreferredOrder = { "ar", "en", "es", "fr" };
 
-    public IReadOnlyList<LanguageInfo> Available()
+    public List<LanguageInfo> Available()
     {
         var codes = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 

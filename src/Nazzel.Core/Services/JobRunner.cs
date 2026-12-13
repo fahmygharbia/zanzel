@@ -25,7 +25,7 @@ public sealed class JobRunner
     {
         var settings = _settings.Current;
 
-        job.Status = JobStatus.Running;
+        job.Status = JobStatus.running;
         job.StartedAt = DateTimeOffset.Now;
         job.Stage = "download";
         job.Percent = 0;
@@ -67,7 +67,7 @@ public sealed class JobRunner
             job.FileSize = new FileInfo(file).Length;
             job.Percent = 100;
             job.Stage = "done";
-            job.Status = JobStatus.Done;
+            job.Status = JobStatus.done;
             job.FinishedAt = DateTimeOffset.Now;
 
             if (settings.OpenFolderWhenDone)
@@ -79,7 +79,7 @@ public sealed class JobRunner
         }
         catch (NazzelException ex)
         {
-            job.Status = JobStatus.Error;
+            job.Status = JobStatus.error;
             job.Error = ex.Message;
             job.ErrorCode = ex.Code;
             if (!string.IsNullOrWhiteSpace(ex.Detail)) job.AddLog(ex.Detail!);
@@ -88,7 +88,7 @@ public sealed class JobRunner
         }
         catch (Exception ex)
         {
-            job.Status = JobStatus.Error;
+            job.Status = JobStatus.error;
             job.Error = ex.Message;
             job.ErrorCode = "download_failed";
             job.AddLog(ex.ToString());
@@ -120,7 +120,9 @@ public sealed class JobRunner
             // The file on disk already starts at the requested offset, so cut from zero.
             var localCut = new SegmentRange { Start = 0, End = wanted };
             var precise = await _ffmpeg.TrimAsync(file, localCut, precise: true, percent => job.Percent = percent, ct);
-            TryDelete(file);
+            // TrimAsync rewrites the file in place when the name is already right, so only
+            // delete the old file when it really is a different file.
+            if (!string.Equals(precise, file, StringComparison.OrdinalIgnoreCase)) TryDelete(file);
             job.Stage = "download";
             return precise;
         }
@@ -278,7 +280,7 @@ public sealed class JobRunner
 
     private static void MarkCanceled(DownloadJob job)
     {
-        job.Status = JobStatus.Canceled;
+        job.Status = JobStatus.canceled;
         job.Stage = "done";
         job.Percent = null;
         job.SpeedBytes = null;

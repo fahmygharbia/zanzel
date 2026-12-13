@@ -18,8 +18,12 @@ here; see the last section.
 | 8 | Download only 2 chosen playlist items | The Daily feed | exactly 2 jobs, exactly 2 files |
 | 9 | A failing item does not stop the queue | broken URL + good job | failed with `not_found`, next job finished |
 | 10 | Cancel a running download | HLS test stream | status `canceled`, process tree killed |
-| 11 | Job history after restart | local | 9 jobs listed from disk |
-| 12 | Unit tests | `dotnet test` | 62 passed |
+| 11 | Retry a failed job with one action | broken URL | back to queued, then finished |
+| 12 | Pause a running download | HLS test stream | paused, 4 partial files kept |
+| 13 | Resume a paused download | HLS test stream | finished, 166 MB |
+| 14 | Job history after restart | local | 10 jobs listed from disk |
+| 15 | Unit tests | `dotnet test` | 67 passed |
+| 16 | The trimmed build still works | trimmed linux-x64 publish | health, i18n, inspect and a real download |
 
 Run them yourself:
 

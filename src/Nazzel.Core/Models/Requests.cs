@@ -60,6 +60,28 @@ public sealed class HealthDto
     public List<string> Platforms { get; set; } = new();
     public int ActiveJobs { get; set; }
     public int QueuedJobs { get; set; }
+    public int PausedJobs { get; set; }
+}
+
+public sealed class OpenFolderRequest
+{
+    public string? JobId { get; set; }
+    public string? Path { get; set; }
+}
+
+public sealed class JobsResponse
+{
+    public List<DownloadJob> Jobs { get; set; } = new();
+}
+
+public sealed class RemovedResponse
+{
+    public int Removed { get; set; }
+}
+
+public sealed class OpenedResponse
+{
+    public bool Opened { get; set; }
 }
 
 public sealed class ApiError

@@ -5,17 +5,25 @@ namespace Nazzel.Core.Services;
 
 public static class Json
 {
+    /// <summary>
+    /// Shared options backed by source-generated metadata, so the app still works after
+    /// trimming. Every serialized type is listed in <see cref="NazzelJsonContext"/>.
+    /// </summary>
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        WriteIndented = false,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+        TypeInfoResolver = NazzelJsonContext.Default
     };
 
     public static readonly JsonSerializerOptions Pretty = new(Options) { WriteIndented = true };
 
-    public static T? Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, Options);
+    /// <summary>Options for <c>Results.Json</c>, which does not read the HTTP JSON options.</summary>
+    public static JsonSerializerOptions ApiOptions => Options;
 
-    public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
+    public static T? Deserialize<T>(string json, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo)
+        => JsonSerializer.Deserialize(json, typeInfo);
+
+    public static string Serialize<T>(T value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo)
+        => JsonSerializer.Serialize(value, typeInfo);
 }

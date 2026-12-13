@@ -104,7 +104,7 @@ public sealed class FfmpegService
 
         var args = new List<string> { "-hide_banner", "-v", "error", "-y", "-i", inputPath };
 
-        var isAudioOnly = job.Kind == JobKind.Audio || (probe is { VideoCodec: null });
+        var isAudioOnly = job.Kind == JobKind.audio || (probe is { VideoCodec: null });
         if (isAudioOnly)
         {
             var bitrate = AudioBitrateFor(job.CompressQuality);
@@ -172,7 +172,7 @@ public sealed class FfmpegService
         var dir = Path.GetDirectoryName(inputPath) ?? ".";
         var ext = Path.GetExtension(inputPath);
         var baseName = Path.GetFileNameWithoutExtension(inputPath);
-        var stem = baseName.EndsWith(" [clip]", StringComparison.Ordinal) ? baseName : baseName + " [clip]";
+        var stem = baseName.Contains("[clip", StringComparison.Ordinal) ? baseName : baseName + " [clip]";
         var natural = Path.Combine(dir, stem + ext);
 
         // Re-cutting an existing clip replaces it, so ffmpeg writes to a temporary file

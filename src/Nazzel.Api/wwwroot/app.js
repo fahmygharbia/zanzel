@@ -519,7 +519,7 @@ function renderQueue() {
 
   const all = Array.from(state.jobs.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const visible = all.filter((job) => {
-    if (state.filter === 'active') return job.status === 'queued' || job.status === 'running';
+    if (state.filter === 'active') return job.status === 'queued' || job.status === 'running' || job.status === 'paused';
     if (state.filter === 'done') return job.status === 'done' || job.status === 'error' || job.status === 'canceled';
     return true;
   });
@@ -568,6 +568,14 @@ function buildJobNode(job) {
     refreshJobs();
   });
 
+  const pause = el('button', 'btn small ghost', t('btn.pause'));
+  pause.addEventListener('click', async () => {
+    pause.disabled = true;
+    try { await api('/api/jobs/' + job.id + '/pause', { method: 'POST' }); } catch (error) { toast(errorText(error), true); }
+    pause.disabled = false;
+    refreshJobs();
+  });
+
   const retry = el('button', 'btn small ghost', t('btn.retry'));
   retry.addEventListener('click', async () => {
     retry.disabled = true;
@@ -582,12 +590,13 @@ function buildJobNode(job) {
   });
 
   actions.appendChild(cancel);
+  actions.appendChild(pause);
   actions.appendChild(retry);
   actions.appendChild(folder);
 
   node.appendChild(main);
   node.appendChild(actions);
-  node._parts = { title, sub, error, bar, fill, cancel, retry, folder };
+  node._parts = { title, sub, error, bar, fill, cancel, pause, retry, folder };
   return node;
 }
 
@@ -630,7 +639,9 @@ function updateJobNode(node, job) {
   parts.fill.style.opacity = job.status === 'error' ? '0.35' : '1';
 
   parts.cancel.hidden = !(job.status === 'queued' || job.status === 'running');
-  parts.retry.hidden = !(job.status === 'error' || job.status === 'canceled');
+  parts.pause.hidden = !(job.status === 'queued' || job.status === 'running');
+  parts.retry.hidden = !(job.status === 'error' || job.status === 'canceled' || job.status === 'paused');
+  parts.retry.textContent = job.status === 'paused' ? t('btn.resume') : t('btn.retry');
   parts.folder.hidden = job.status !== 'done';
 }
 

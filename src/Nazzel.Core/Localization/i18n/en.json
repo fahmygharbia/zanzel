@@ -129,5 +129,11 @@
   "tray.exit": "Exit",
   "tray.notInstalled": "The Nazzel service files were not found next to this app.",
   "tray.starting": "Starting Nazzel…",
-  "tray.failed": "Nazzel could not start. Run start-nazzel.bat to see the error."
+  "tray.failed": "Nazzel could not start. Run start-nazzel.bat to see the error.",
+  "status.paused": "Paused",
+  "stage.paused": "Paused",
+  "btn.pause": "Pause",
+  "btn.resume": "Resume",
+  "label.parallel": "How many run at the same time",
+  "ext.onVideo": "Download this video"
 }

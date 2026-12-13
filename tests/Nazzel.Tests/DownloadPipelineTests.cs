@@ -101,7 +101,7 @@ public class YtDlpArgumentTests
     public void AudioJobExtractsAudio()
     {
         var service = BuildService(out _);
-        var job = new DownloadJob { Url = "https://example.com/v", Kind = JobKind.Audio, AudioFormat = "m4a" };
+        var job = new DownloadJob { Url = "https://example.com/v", Kind = JobKind.audio, AudioFormat = "m4a" };
         var args = service.BuildDownloadArgs(job, new AppSettingsModel(), "/tmp");
         Assert.Contains("--extract-audio", args);
         Assert.Equal("m4a", args[args.IndexOf("--audio-format") + 1]);
@@ -179,7 +179,7 @@ public class JobServiceTests
     {
         var jobs = new JobService().Create(new CreateJobsRequest { Url = "https://example.com/v", Kind = "video" });
         Assert.Single(jobs);
-        Assert.Equal(JobKind.Video, jobs[0].Kind);
+        Assert.Equal(JobKind.video, jobs[0].Kind);
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class JobServiceTests
         };
         var jobs = new JobService().Create(request);
         Assert.Equal(2, jobs.Count);
-        Assert.All(jobs, job => Assert.Equal(JobKind.Audio, job.Kind));
+        Assert.All(jobs, job => Assert.Equal(JobKind.audio, job.Kind));
         Assert.Equal(new[] { "https://example.com/2.mp3", "https://example.com/5.mp3" }, jobs.Select(j => j.Url));
     }
 

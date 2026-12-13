@@ -29,7 +29,8 @@ public sealed class SettingsStore
             if (File.Exists(AppPaths.SettingsFile))
             {
                 var json = File.ReadAllText(AppPaths.SettingsFile);
-                model = Json.Deserialize<AppSettingsModel>(json) ?? new AppSettingsModel();
+                model = System.Text.Json.JsonSerializer.Deserialize(json, NazzelJsonContext.Default.AppSettingsModel)
+                        ?? new AppSettingsModel();
             }
             else
             {
@@ -51,7 +52,7 @@ public sealed class SettingsStore
         lock (_gate) _current = incoming;
         AppPaths.EnsureDataDir();
         var tmp = AppPaths.SettingsFile + ".tmp";
-        File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(incoming, Json.Pretty));
+        File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(incoming, NazzelJsonContext.Default.AppSettingsModel));
         File.Move(tmp, AppPaths.SettingsFile, overwrite: true);
         Changed?.Invoke(incoming);
         return incoming;
@@ -59,7 +60,9 @@ public sealed class SettingsStore
 
     public AppSettingsModel Update(Action<AppSettingsModel> mutate)
     {
-        var copy = Json.Deserialize<AppSettingsModel>(System.Text.Json.JsonSerializer.Serialize(Current, Json.Options)) ?? new AppSettingsModel();
+        var copy = System.Text.Json.JsonSerializer.Deserialize(
+                       System.Text.Json.JsonSerializer.Serialize(Current, NazzelJsonContext.Default.AppSettingsModel),
+                       NazzelJsonContext.Default.AppSettingsModel) ?? new AppSettingsModel();
         mutate(copy);
         return Save(copy);
     }
@@ -88,7 +91,7 @@ public sealed class AppSettingsModel
     {
         if (string.IsNullOrWhiteSpace(DownloadFolder)) DownloadFolder = AppPaths.DefaultDownloadFolder;
         DownloadFolder = Environment.ExpandEnvironmentVariables(DownloadFolder.Trim().Trim('"'));
-        Concurrency = Math.Clamp(Concurrency, 1, 8);
+        Concurrency = Math.Clamp(Concurrency, 1, 10);
         FragmentConcurrency = Math.Clamp(FragmentConcurrency, 1, 16);
         if (DefaultQuality is not ("best" or "1080" or "720" or "480" or "360")) DefaultQuality = "best";
         if (DefaultAudioFormat is not ("mp3" or "m4a" or "opus")) DefaultAudioFormat = "mp3";

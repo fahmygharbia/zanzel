@@ -23,7 +23,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+    // Source-generated metadata: the shipped build is trimmed, and trimming removes the
+    // reflection System.Text.Json would otherwise use.
+    options.SerializerOptions.TypeInfoResolverChain.Insert(0, NazzelJsonContext.Default);
 });
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
@@ -62,7 +64,9 @@ app.Use(async (context, next) =>
           host.Equals("[::1]", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await context.Response.WriteAsJsonAsync(ApiError.Create("bad_host", "This service only accepts local requests."));
+        await context.Response.WriteAsJsonAsync(
+            ApiError.Create("bad_host", "This service only accepts local requests."),
+            NazzelJsonContext.Default.ApiError);
         return;
     }
     await next();
@@ -114,7 +118,8 @@ app.MapGet("/api/health", async () =>
         MissingTools = tools.MissingTools(),
         Platforms = new List<string> { "YouTube", "Vimeo", "Dailymotion", "SoundCloud", "Twitch", "archive.org", "podcasts (RSS)" },
         ActiveJobs = queue.ActiveCount,
-        QueuedJobs = queue.QueuedCount
+        QueuedJobs = queue.QueuedCount,
+        PausedJobs = queue.PausedCount
     };
 });
 
@@ -138,7 +143,7 @@ app.MapPost("/api/inspect", async (InspectRequest request, CancellationToken ct)
     }
     catch (Exception ex)
     {
-        return Results.Json(ApiError.Create("server_error", ex.Message), statusCode: 500);
+        return Fail500(ex);
     }
 });
 
@@ -148,7 +153,7 @@ app.MapPost("/api/jobs", (CreateJobsRequest request) =>
     {
         var created = jobs.Create(request);
         queue.EnqueueMany(created);
-        return Results.Ok(new { jobs = created });
+        return Results.Ok(new JobsResponse { Jobs = created });
     }
     catch (NazzelException ex)
     {
@@ -156,43 +161,59 @@ app.MapPost("/api/jobs", (CreateJobsRequest request) =>
     }
     catch (Exception ex)
     {
-        return Results.Json(ApiError.Create("server_error", ex.Message), statusCode: 500);
+        return Fail500(ex);
     }
 });
 
-app.MapGet("/api/jobs", () => Results.Ok(new { jobs = queue.Snapshot() }));
+app.MapGet("/api/jobs", () => Results.Ok(new JobsResponse { Jobs = queue.Snapshot().ToList() }));
 
 app.MapGet("/api/jobs/{id}", (string id) =>
 {
     var job = queue.Get(id);
     return job is null
-        ? Results.Json(ApiError.Create("not_found", "No such job."), statusCode: 404)
+        ? Results.Json(ApiError.Create("not_found", "No such job."), Json.ApiOptions, "application/json", 404)
         : Results.Ok(job);
 });
 
 app.MapPost("/api/jobs/{id}/cancel", (string id) =>
 {
     var job = queue.Get(id);
-    if (job is null) return Results.Json(ApiError.Create("not_found", "No such job."), statusCode: 404);
+    if (job is null) return Results.Json(ApiError.Create("not_found", "No such job."), Json.ApiOptions, "application/json", 404);
     queue.Cancel(id);
     return Results.Ok(queue.Get(id));
+});
+
+app.MapPost("/api/jobs/{id}/pause", (string id) =>
+{
+    var job = queue.Get(id);
+    if (job is null) return Results.Json(ApiError.Create("not_found", "No such job."), Json.ApiOptions, "application/json", 404);
+    queue.Pause(id);
+    return Results.Ok(queue.Get(id));
+});
+
+app.MapPost("/api/jobs/{id}/resume", (string id) =>
+{
+    var job = queue.Resume(id);
+    return job is null
+        ? Results.Json(ApiError.Create("not_found", "No such job."), Json.ApiOptions, "application/json", 404)
+        : Results.Ok(job);
 });
 
 app.MapPost("/api/jobs/{id}/retry", (string id) =>
 {
     var job = queue.Retry(id);
     return job is null
-        ? Results.Json(ApiError.Create("not_found", "No such job."), statusCode: 404)
+        ? Results.Json(ApiError.Create("not_found", "No such job."), Json.ApiOptions, "application/json", 404)
         : Results.Ok(job);
 });
 
 app.MapDelete("/api/jobs/{id}", (string id) =>
 {
     queue.Remove(id);
-    return Results.Ok(new { removed = true });
+    return Results.Ok(new RemovedResponse { Removed = 1 });
 });
 
-app.MapPost("/api/jobs/clear-finished", () => Results.Ok(new { removed = queue.ClearFinished() }));
+app.MapPost("/api/jobs/clear-finished", () => Results.Ok(new RemovedResponse { Removed = queue.ClearFinished() }));
 
 app.MapGet("/api/settings", () => settings.Current.ToDto());
 
@@ -210,13 +231,13 @@ app.MapPost("/api/open-folder", (OpenFolderRequest request) =>
     if (!string.IsNullOrWhiteSpace(request.JobId) && queue.Get(request.JobId) is { } job && !string.IsNullOrWhiteSpace(job.FilePath))
     {
         Shell.OpenFolder(Path.GetDirectoryName(job.FilePath) ?? settings.Current.DownloadFolder, job.FilePath);
-        return Results.Ok(new { opened = true });
+        return Results.Ok(new OpenedResponse { Opened = true });
     }
 
     var folder = string.IsNullOrWhiteSpace(request.Path) ? settings.Current.DownloadFolder : request.Path!;
     Directory.CreateDirectory(folder);
     Shell.OpenFolder(folder);
-    return Results.Ok(new { opened = true });
+    return Results.Ok(new OpenedResponse { Opened = true });
 });
 
 app.MapFallbackToFile("index.html");
@@ -242,7 +263,10 @@ catch (IOException ex)
 }
 
 static IResult Fail(NazzelException ex)
-    => Results.Json(ApiError.Create(ex.Code, ex.Message, ex.Detail), statusCode: 400);
+    => Results.Json(ApiError.Create(ex.Code, ex.Message, ex.Detail), Json.ApiOptions, "application/json", 400);
+
+static IResult Fail500(Exception ex)
+    => Results.Json(ApiError.Create("server_error", ex.Message), Json.ApiOptions, "application/json", 500);
 
 static void PrintBanner(int port, ToolLocator tools, SettingsStore settings)
 {
@@ -264,12 +288,6 @@ static void PrintBanner(int port, ToolLocator tools, SettingsStore settings)
     }
     Console.WriteLine("  Press Ctrl+C to stop.");
     Console.WriteLine();
-}
-
-public sealed class OpenFolderRequest
-{
-    public string? JobId { get; set; }
-    public string? Path { get; set; }
 }
 
 public partial class Program { }

@@ -211,7 +211,37 @@ def main():
     canceled = wait_for(job_id, timeout=60)
     record("cancel a running job", canceled["status"] == "canceled", canceled["status"])
 
-    # 10. history survives
+    # 10. retry a failed job with one action
+    retried = api(f"/api/jobs/{bad_job['id']}/retry", "POST")
+    record("retry a failed job", retried is not None and retried["status"] in ("queued", "running"),
+           f"status {retried['status']}")
+
+    # 11. pause keeps the partial file, resume finishes the job
+    created = api("/api/jobs", "POST", {"url": HLS, "kind": "video", "maxHeight": 720})
+    pause_id = created["jobs"][0]["id"]
+    for _ in range(100):
+        job = api(f"/api/jobs/{pause_id}")
+        if job["status"] == "running":
+            break
+        time.sleep(0.2)
+    time.sleep(1.2)
+    api(f"/api/jobs/{pause_id}/pause", "POST")
+    paused = None
+    for _ in range(60):
+        paused = api(f"/api/jobs/{pause_id}")
+        if paused["status"] == "paused":
+            break
+        time.sleep(0.25)
+    partials = [f for f in files_in(DOWNLOAD_DIR) if f.endswith(".part")]
+    record("pause a running download", paused["status"] == "paused",
+           f"status {paused['status']}, {len(partials)} partial file(s) kept")
+
+    api(f"/api/jobs/{pause_id}/resume", "POST")
+    resumed = wait_for(pause_id, timeout=240)
+    record("resume a paused download", resumed["status"] == "done",
+           f"status {resumed['status']}, {resumed.get('fileSize', 0)//1024} KB")
+
+    # 12. history survives
     jobs = api("/api/jobs")["jobs"]
     record("job history is listed", len(jobs) >= 7, f"{len(jobs)} jobs")
 

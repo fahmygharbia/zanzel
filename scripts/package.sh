@@ -1,37 +1,33 @@
 #!/usr/bin/env bash
-# Builds the two download packages:
-#   release/Nazzel-win-x64.zip  - ready to run on Windows, no runtime to install
-#   release/Nazzel-source.zip   - the repo with its git history, to push to GitHub
 set -e
-cd "$(dirname "$0")/.."
-ROOT=$(pwd)
-OUT="$ROOT/release"
-STAGE="$ROOT/.stage/Nazzel-win-x64"
+cd /home/sandbox/projects/Nazzel
+export DOTNET_ROOT=$HOME/.dotnet
+export PATH=$HOME/.dotnet:$PATH
 
-rm -rf "$OUT" "$ROOT/.stage"
-mkdir -p "$OUT" "$STAGE/api"
+rm -rf release .stage
+mkdir -p release .stage/Nazzel-win-x64/api
 
-echo "publishing the service (win-x64, self-contained, single file)"
+echo "== trimmed api (win-x64) =="
 dotnet publish src/Nazzel.Api -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
-  -p:EnableCompressionInSingleFile=true -o "$STAGE/api" -v q --nologo
+  -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=true \
+  -o .stage/Nazzel-win-x64/api -v q --nologo 2>&1 | grep -E "error" | head -5 || true
 
-echo "publishing the tray app (win-x64, self-contained, single file)"
+echo "== trimmed tray (win-x64) =="
 dotnet publish src/Nazzel.Tray -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
-  -o "$STAGE" -v q --nologo
+  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=true \
+  -o .stage/Nazzel-win-x64 -v q --nologo 2>&1 | grep -E "error" | head -5 || true
 
-# Only what a user needs.
-rm -f "$STAGE"/*.pdb "$STAGE/api"/*.pdb "$STAGE/api/web.config" \
-      "$STAGE/api/Nazzel.Api.staticwebassets.endpoints.json" "$STAGE/Nazzel.Core.pdb"
-cp -r extension "$STAGE/extension"
-cp start-nazzel.bat README.md TESTED.md LICENSE "$STAGE/"
+rm -f .stage/Nazzel-win-x64/*.pdb .stage/Nazzel-win-x64/api/*.pdb \
+      .stage/Nazzel-win-x64/api/web.config \
+      .stage/Nazzel-win-x64/api/Nazzel.Api.staticwebassets.endpoints.json
 
-(cd "$ROOT/.stage" && zip -qr "$OUT/Nazzel-win-x64.zip" Nazzel-win-x64)
+cp -r extension .stage/Nazzel-win-x64/extension
+cp start-nazzel.bat README.md TESTED.md LICENSE .stage/Nazzel-win-x64/
 
-echo "packing the source"
-git archive --format=zip -o "$OUT/Nazzel-source.zip" HEAD
+ls -la .stage/Nazzel-win-x64 .stage/Nazzel-win-x64/api
+du -sh .stage/Nazzel-win-x64
 
-ls -lh "$OUT"
-du -sh "$STAGE"
-rm -rf "$ROOT/.stage"
+(cd .stage && zip -qr9 ../release/Nazzel-win-x64.zip Nazzel-win-x64)
+git archive --format=zip -o release/Nazzel-source.zip HEAD
+ls -l release

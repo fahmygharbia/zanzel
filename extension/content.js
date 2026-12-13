@@ -44,6 +44,7 @@
   let button = null;
   let panel = null;
   let parts = {};
+  const badges = new Map();
 
   /* ---------- helpers ---------- */
 
@@ -163,6 +164,24 @@
     }
     .nz-btn:hover { opacity: 1; transform: translateY(-1px); }
     .nz-btn svg { width: 18px; height: 18px; }
+    .nz-badge {
+      position: fixed; z-index: 2147483000;
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(10, 16, 28, .88); color: #22d3ee;
+      border: 1px solid rgba(34, 211, 238, .55); border-radius: 999px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(4px); box-shadow: 0 6px 18px -8px rgba(0,0,0,.9);
+      opacity: .82; transition: opacity .15s ease, transform .1s ease;
+    }
+    .nz-badge:hover { opacity: 1; transform: translateY(-1px); }
+    .nz-badge svg { width: 13px; height: 13px; }
+    .nz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nz-chip {
+      background: #16233a; color: #e8eefb; border: 1px solid #223049;
+      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .nz-chip:hover { border-color: #22d3ee; color: #22d3ee; }
+    .nz-chip.best { background: #123243; border-color: #1c6b7d; color: #7ce9f7; }
     .nz-panel {
       position: fixed; inset-inline-end: 18px; bottom: 72px; z-index: 2147483001;
       width: 360px; max-width: calc(100vw - 36px); max-height: 76vh;
@@ -208,6 +227,58 @@
     .nz-bar span { display: block; height: 100%; background: linear-gradient(90deg,#22d3ee,#34d399); width: 0; }
     .nz-link { color: #22d3ee; font-size: 11px; cursor: pointer; text-decoration: underline; background: none; border: 0; padding: 0; }
   `;
+
+  const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>';
+
+  /// A small download badge pinned to the corner of each video or audio player, the way
+  /// IDM does it. It follows the player as the page scrolls or resizes.
+  function ensureBadges() {
+    if (!shadow) return;
+
+    const media = Array.from(document.querySelectorAll('video, audio'));
+    const alive = new Set(media);
+
+    for (const [element, badge] of Array.from(badges.entries())) {
+      if (!alive.has(element) || !element.isConnected) {
+        badge.remove();
+        badges.delete(element);
+      }
+    }
+
+    for (const element of media) {
+      const rect = element.getBoundingClientRect();
+      const visible = rect.width >= 150 && rect.height >= 80 && rect.bottom > 0 && rect.top < window.innerHeight;
+      if (!visible) {
+        const stale = badges.get(element);
+        if (stale) { stale.remove(); badges.delete(element); }
+        continue;
+      }
+
+      let badge = badges.get(element);
+      if (!badge) {
+        badge = document.createElement('button');
+        badge.className = 'nz-badge';
+        badge.type = 'button';
+        badge.innerHTML = DOWNLOAD_ICON;
+        const text = document.createElement('span');
+        text.textContent = t('app.name', 'Nazzel');
+        badge.appendChild(text);
+        badge.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          anchor = rect;
+          togglePanel(true);
+        });
+        shadow.appendChild(badge);
+        badges.set(element, badge);
+      }
+
+      badge.style.top = Math.max(6, rect.top + 8) + 'px';
+      badge.style.left = Math.round(rect.right - 78) + 'px';
+    }
+  }
+
+  let anchor = null;
 
   function build() {
     if (host) return;
@@ -298,6 +369,15 @@
   function togglePanel(open) {
     if (!panel) return;
     panel.hidden = !open;
+    if (open && anchor) {
+      const top = Math.min(Math.max(12, anchor.bottom + 8), window.innerHeight - 420);
+      const left = Math.min(Math.max(12, anchor.right - 360), window.innerWidth - 380);
+      panel.style.top = Math.round(top) + 'px';
+      panel.style.left = Math.round(left) + 'px';
+      panel.style.bottom = 'auto';
+      panel.style.right = 'auto';
+      panel.style.insetInlineEnd = 'auto';
+    }
     if (open) {
       loadStrings();
       if (!state.info) inspect(location.href);
@@ -388,21 +468,28 @@
     modeSec.appendChild(modeTabs);
     parts.result.appendChild(modeSec);
 
-    // Quality
+    // Quality: every available format is a button, and tapping one starts the download.
     const formats = state.mode === 'audio' ? (info.audioFormats || []) : (info.formats || []);
     const qSec = section(t('label.quality', 'Quality'));
-    const select = document.createElement('select');
-    const best = document.createElement('option');
-    best.value = 'best';
-    best.textContent = t('quality.best', 'Best available');
-    select.appendChild(best);
+    const chips = document.createElement('div');
+    chips.className = 'nz-chips';
+
+    const addChip = (value, label, isBest) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'nz-chip' + (isBest ? ' best' : '');
+      chip.textContent = label;
+      chip.addEventListener('click', () => startDownload(value));
+      chips.appendChild(chip);
+    };
+
+    addChip('best', t('quality.best', 'Best available'), true);
     formats.forEach((format) => {
-      const option = document.createElement('option');
-      if (state.mode === 'video') { option.value = 'h:' + format.height; option.textContent = format.label || format.height + 'p'; }
-      else { option.value = 'f:' + format.formatId; option.textContent = format.label || format.formatId; }
-      select.appendChild(option);
+      if (state.mode === 'video') addChip('h:' + format.height, format.label || format.height + 'p', false);
+      else addChip('f:' + format.formatId, format.label || format.formatId, false);
     });
-    qSec.appendChild(select);
+
+    qSec.appendChild(chips);
     parts.result.appendChild(qSec);
 
     // Playlist
@@ -528,14 +615,16 @@
     download.className = 'nz-primary';
     download.type = 'button';
     download.textContent = t('btn.download', 'Add to downloads');
-    download.addEventListener('click', async () => {
-      download.disabled = true;
+    download.addEventListener('click', () => startDownload('best'));
+
+    const runDownload = async (qualityValue, controls) => {
+      const disable = (value) => controls.forEach((node) => { node.disabled = value; });
+      disable(true);
       try {
         const segment = segBox.checked ? { start: parseTime(from.value), end: parseTime(to.value) } : null;
         if (segBox.checked && (!segment || segment.start === null || segment.end === null || segment.end <= segment.start)) {
           parts.status.className = 'nz-status err';
           parts.status.textContent = t('label.segmentHint', 'mm:ss or hh:mm:ss');
-          download.disabled = false;
           return;
         }
 
@@ -546,7 +635,6 @@
             if (state.selection.size === 0) {
               parts.status.className = 'nz-status err';
               parts.status.textContent = t('playlist.items', 'Selected items only');
-              download.disabled = false;
               return;
             }
             entries = all.filter((entry) => state.selection.has(entry.index));
@@ -555,7 +643,7 @@
           }
         }
 
-        const quality = select.value;
+        const quality = qualityValue;
         const body = {
           url: info.url,
           kind: state.mode,
@@ -580,9 +668,13 @@
         parts.status.className = 'nz-status err';
         parts.status.textContent = errorText(error);
       } finally {
-        download.disabled = false;
+        disable(false);
       }
-    });
+    };
+
+    // Any quality button starts the download with the options chosen above it.
+    const startDownload = (qualityValue) =>
+      runDownload(qualityValue, [download, ...Array.from(chips.querySelectorAll('button'))]);
 
     const openApp = document.createElement('button');
     openApp.className = 'nz-link';
@@ -690,9 +782,12 @@
     if (shouldShow()) {
       build();
       if (button) button.style.display = '';
+      ensureBadges();
     } else if (button) {
       button.style.display = 'none';
       if (panel) panel.hidden = true;
+      for (const badge of badges.values()) badge.remove();
+      badges.clear();
     }
   }
 
@@ -703,7 +798,9 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
   } catch { }
 
-  setInterval(refresh, 2500);
+  setInterval(refresh, 1200);
+  window.addEventListener('scroll', () => ensureBadges(), { passive: true });
+  window.addEventListener('resize', () => ensureBadges(), { passive: true });
 
   let lastUrl = location.href;
   setInterval(() => {

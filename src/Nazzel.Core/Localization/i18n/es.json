@@ -129,5 +129,11 @@
   "tray.exit": "Salir",
   "tray.notInstalled": "No se encontraron los archivos del servicio Nazzel junto a esta app.",
   "tray.starting": "Iniciando Nazzel…",
-  "tray.failed": "Nazzel no pudo iniciarse. Ejecuta start-nazzel.bat para ver el error."
+  "tray.failed": "Nazzel no pudo iniciarse. Ejecuta start-nazzel.bat para ver el error.",
+  "status.paused": "En pausa",
+  "stage.paused": "En pausa",
+  "btn.pause": "Pausar",
+  "btn.resume": "Reanudar",
+  "label.parallel": "Cuántos a la vez",
+  "ext.onVideo": "Descargar este vídeo"
 }

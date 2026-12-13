@@ -13,8 +13,8 @@ public sealed class JobService
             throw new NazzelException("bad_url", "No URL was given.");
 
         var kind = string.Equals(request.Kind, "audio", StringComparison.OrdinalIgnoreCase)
-            ? JobKind.Audio
-            : JobKind.Video;
+            ? JobKind.audio
+            : JobKind.video;
 
         if (request.Segment is { } segment)
         {

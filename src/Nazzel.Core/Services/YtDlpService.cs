@@ -357,6 +357,10 @@ public sealed class YtDlpService
             "--print", "after_move:" + FileMarker + "%(filepath)s",
             "--windows-filenames",
             "--no-mtime",
+            // Resume instead of starting over: partial files stay on disk and a retry,
+            // a resume after a pause, or a restart of the app continues from there.
+            "--continue",
+            "--part",
             "--retries", "5",
             "--fragment-retries", "10",
             "--socket-timeout", "20",
@@ -384,7 +388,7 @@ public sealed class YtDlpService
             a.Add("--no-playlist");
         }
 
-        if (job.Kind == JobKind.Audio)
+        if (job.Kind == JobKind.audio)
         {
             a.Add("--format");
             a.Add("ba/b");
@@ -446,15 +450,22 @@ public sealed class YtDlpService
 
     private static string OutputTemplate(DownloadJob job)
     {
-        var suffix = job.Segment is { IsValid: true } ? " [clip]" : "";
+        // The start time goes into the name so two clips of the same video never collide.
+        var suffix = job.Segment is { IsValid: true } seg ? $" [clip {Hms(seg.Start).Replace(':', '-')}]" : "";
 
         // A feed or a playlist gives us a real title, so use it instead of whatever the
         // site's page title happens to be. "%" is a template escape, so it is stripped.
         if (!string.IsNullOrWhiteSpace(job.OutputName))
             return job.OutputName!.Replace("%", "_") + suffix + ".%(ext)s";
 
+        // The chosen quality belongs in the name: the same video at 240p and at 720p must
+        // not share a file, or the second download would be skipped as already present.
+        var quality = job.MaxHeight is > 0 ? $" {job.MaxHeight}p"
+            : !string.IsNullOrEmpty(job.FormatId) ? $" {job.FormatId}"
+            : "";
+
         if (job.PlaylistIndex is > 0 && job.PlaylistTitle is not null)
-            return "%(playlist_title).60B/%(playlist_index)03d - %(title).100B [%(id)s]" + suffix + ".%(ext)s";
-        return "%(title).120B [%(id)s]" + suffix + ".%(ext)s";
+            return "%(playlist_title).60B/%(playlist_index)03d - %(title).100B [%(id)s]" + quality + suffix + ".%(ext)s";
+        return "%(title).120B [%(id)s]" + quality + suffix + ".%(ext)s";
     }
 }

@@ -2,19 +2,22 @@ using System.Text.Json.Serialization;
 
 namespace Nazzel.Core.Models;
 
+// Lowercase member names are deliberate: these values travel over the JSON API as-is,
+// and the UI, the extension and the tests all compare them to "video", "done", "paused".
 public enum JobKind
 {
-    Video,
-    Audio
+    video,
+    audio
 }
 
 public enum JobStatus
 {
-    Queued,
-    Running,
-    Done,
-    Error,
-    Canceled
+    queued,
+    running,
+    done,
+    error,
+    canceled,
+    paused
 }
 
 public sealed class SegmentRange
@@ -38,7 +41,7 @@ public sealed class DownloadJob
     /// <summary>Literal output file stem (already sanitized) when we know a better title than the site's.</summary>
     public string? OutputName { get; set; }
     public int? PlaylistIndex { get; set; }
-    public JobKind Kind { get; set; } = JobKind.Video;
+    public JobKind Kind { get; set; } = JobKind.video;
     public string? FormatId { get; set; }
     public int? MaxHeight { get; set; }
     public SegmentRange? Segment { get; set; }
@@ -47,7 +50,7 @@ public sealed class DownloadJob
     public string CompressQuality { get; set; } = "balanced";
     public int? CompressMaxHeight { get; set; }
     public string AudioFormat { get; set; } = "mp3";
-    public JobStatus Status { get; set; } = JobStatus.Queued;
+    public JobStatus Status { get; set; } = JobStatus.queued;
     /// <summary>Machine readable stage: queued, download, merge, extract, compress, done.</summary>
     public string Stage { get; set; } = "queued";
     public double? Percent { get; set; }
@@ -72,7 +75,7 @@ public sealed class DownloadJob
     public string FileName => string.IsNullOrEmpty(FilePath) ? "" : Path.GetFileName(FilePath);
 
     [JsonIgnore]
-    public bool IsActive => Status is JobStatus.Queued or JobStatus.Running;
+    public bool IsActive => Status is JobStatus.queued or JobStatus.running;
 
     public void AddLog(string line, int keep = 60)
     {

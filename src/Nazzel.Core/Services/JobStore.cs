@@ -13,21 +13,33 @@ public sealed class JobStore
         {
             if (!File.Exists(AppPaths.JobsFile)) return new List<DownloadJob>();
             var json = File.ReadAllText(AppPaths.JobsFile);
-            var jobs = Json.Deserialize<List<DownloadJob>>(json) ?? new List<DownloadJob>();
+            var jobs = System.Text.Json.JsonSerializer.Deserialize(json, NazzelJsonContext.Default.ListDownloadJob)
+                       ?? new List<DownloadJob>();
 
-            // Anything that was running when the app stopped can never finish by itself.
-            foreach (var job in jobs.Where(j => j.Status is JobStatus.Running or JobStatus.Queued))
-            {
-                job.Status = JobStatus.Error;
-                job.ErrorCode = "interrupted";
-                job.Error = "The app stopped before this download finished.";
-                job.FinishedAt = DateTimeOffset.Now;
-            }
+            MarkInterrupted(jobs);
             return jobs;
         }
         catch
         {
             return new List<DownloadJob>();
+        }
+    }
+
+    /// <summary>
+    /// A job that was running or waiting when the app stopped is set back to paused, not
+    /// failed: the partial file is still on disk, so one click resumes it.
+    /// </summary>
+    public static void MarkInterrupted(IEnumerable<DownloadJob> jobs)
+    {
+        foreach (var job in jobs.Where(j => j.Status is JobStatus.running or JobStatus.queued))
+        {
+            job.Status = JobStatus.paused;
+            job.Stage = "paused";
+            job.SpeedBytes = null;
+            job.EtaSeconds = null;
+            job.Error = null;
+            job.ErrorCode = null;
+            job.FinishedAt = null;
         }
     }
 
@@ -40,7 +52,7 @@ public sealed class JobStore
                 AppPaths.EnsureDataDir();
                 var list = jobs.ToList();
                 var tmp = AppPaths.JobsFile + ".tmp";
-                File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(list, Json.Options));
+                File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(list, NazzelJsonContext.Default.ListDownloadJob));
                 File.Move(tmp, AppPaths.JobsFile, overwrite: true);
             }
             catch
