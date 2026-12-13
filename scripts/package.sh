@@ -34,6 +34,7 @@ cp src/Zanzel.Api/app.ico "$PAYLOAD/app/app.ico"
 cp -r extension "$PAYLOAD/extension"
 cp README.md TESTED.md LICENSE "$PAYLOAD/docs/"
 cp THIRD-PARTY.md PRIVACY.md docs/signpath-application.md "$PAYLOAD/docs/"
+cp licenses/FFMPEG-GPL-LICENSE.txt "$PAYLOAD/docs/"
 cp scripts/install-shortcut.ps1 "$PAYLOAD/docs/"
 cp docs/screenshot-ar.png "$PAYLOAD/docs/" 2>/dev/null || true
 

@@ -22,10 +22,19 @@ user installs one MSI and nothing else. Four languages: Arabic, English, Spanish
 **Repository URL:** **HE FILLS** - the plan is `https://github.com/<his-username>/zanzel`,
 public, containing exactly what is in `Zanzel-source.zip` plus the git history.
 
-**License:** MIT (`LICENSE`). No dual licensing, no commercial edition, no closed
-component. Third-party components and their licenses are listed in `THIRD-PARTY.md`:
-yt-dlp (Unlicense), FFmpeg LGPL v3 build (run as a separate program, not linked),
-.NET runtime (MIT), WebView2 SDK (BSD-style). No proprietary component is shipped.
+**License:** MIT (`LICENSE`) for Zanzel's own code. No dual licensing, no commercial
+edition, no closed component. Third-party components and their licenses are listed in
+`THIRD-PARTY.md`: yt-dlp (Unlicense), an FFmpeg **GPL v3** build, the .NET runtime (MIT) and
+the WebView2 SDK (BSD-style). No proprietary component is shipped.
+
+**About the GPL component:** Zanzel does not link against FFmpeg and contains none of its
+code; it starts `ffmpeg.exe` and `ffprobe.exe` as separate programs from their own folder,
+so the package is an aggregate of independent programs and Zanzel's MIT license is
+unaffected. FFmpeg's own obligations are met: the complete GPL v3 text ships in
+`licenses/FFMPEG-GPL-LICENSE.txt`, the exact build is named in `THIRD-PARTY.md`, and the
+corresponding source is published by BtbN FFmpeg-Builds and by ffmpeg.org, with a written
+offer to supply the source of the exact revision on request. The GPL build is the one that
+carries libx264, which is what makes MP4/H.264 compression possible.
 
 **Download page:** **HE FILLS** once the repo is public - GitHub Releases on that repo is
 enough. The release must carry the exact MSI that was signed, with its SHA-256 next to it,
@@ -56,7 +65,9 @@ scripts/package.sh         # icons -> dotnet publish (win-x64, self-contained, s
 
 - `dotnet publish src/Zanzel.Api -c Release -f net10.0-windows -r win-x64 --self-contained
   -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true` produces
-  `Zanzel.Api.exe`: GUI subsystem, no console, self-contained.
+  `Zanzel.Api.exe`: GUI subsystem, no console, self-contained. The FFmpeg and yt-dlp
+  binaries come from `scripts/fetch-tools.sh`, so the build carries exactly the components
+  named in `THIRD-PARTY.md`.
 - `scripts/make-installer.py` writes the WiX source from the published folder;
   `wixl` (msitools) turns it into `Zanzel-1.0.0-x64.msi`.
 - Tests: `dotnet test` (117 tests). `TESTED.md` records what was checked and what still
@@ -86,6 +97,7 @@ maintainer. Nothing is signed that did not come out of this workflow from the pu
 | Condition | How it is met |
 |---|---|
 | OSI-approved license | MIT for the project; every bundled component OSI-approved, listed in `THIRD-PARTY.md` |
+| GPL component handled correctly | FFmpeg GPL v3 ships as a separate program, unmodified, with its license text, its exact build named, its source published, and a written offer to supply it |
 | No commercial dual licensing | One license, MIT, for everyone |
 | No proprietary component | Nothing closed ships; the WebView2 runtime is part of Windows and is not redistributed |
 | Actively maintained | Committed today, released today, one maintainer who uses it |
