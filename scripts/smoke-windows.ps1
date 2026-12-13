@@ -224,6 +224,58 @@ try {
 
 if (Test-Path $logPath) { Copy-Item $logPath (Join-Path $OutDir "zanzel.log") -Force }
 
+# --- ffmpeg itself: does the packaged binary run, and can it merge? ---
+$ffmpeg = Join-Path $AppDir "bin/ffmpeg.exe"
+$ffprobe = Join-Path $AppDir "bin/ffprobe.exe"
+Check "packaged ffmpeg.exe exists" (Test-Path $ffmpeg) $ffmpeg
+if (Test-Path $ffmpeg) {
+    $versionOutput = & $ffmpeg -hide_banner -version 2>&1 | Out-String
+    $hasVersion = $versionOutput -match "ffmpeg version"
+    Check "packaged ffmpeg.exe runs and prints a version" $hasVersion ($versionOutput.Split("`n")[0])
+}
+
+# The exact shape yt-dlp uses when it merges a separate video and audio stream.
+if ((Test-Path $ffmpeg) -and (Test-Path $ffprobe)) {
+    $mergeDir = Join-Path $work "merge"
+    New-Item -ItemType Directory -Force -Path $mergeDir | Out-Null
+    $videoOnly = Join-Path $mergeDir "v.mp4"
+    $audioOnly = Join-Path $mergeDir "a.m4a"
+    $merged = Join-Path $mergeDir "out.mp4"
+    & $ffmpeg -hide_banner -v error -y -f lavfi -i "testsrc2=size=320x240:rate=15" -t 2 -c:v libx264 -pix_fmt yuv420p $videoOnly 2>&1 | Out-Null
+    & $ffmpeg -hide_banner -v error -y -f lavfi -i "sine=frequency=440" -t 2 -c:a aac $audioOnly 2>&1 | Out-Null
+    Check "ffmpeg produced the sample streams" ((Test-Path $videoOnly) -and (Test-Path $audioOnly)) $mergeDir
+
+    $mergeOutput = & $ffmpeg -hide_banner -v error -y -i $videoOnly -i $audioOnly -c copy -movflags +faststart $merged 2>&1 | Out-String
+    $mergeOk = (Test-Path $merged) -and ((Get-Item $merged).Length -gt 1000)
+    Check "ffmpeg merged video and audio with -c copy" $mergeOk $mergeOutput.Trim()
+    if ($mergeOk) {
+        $probe = & $ffprobe -hide_banner -v error -show_entries stream=codec_type -of csv=p=0 $merged 2>&1 | Out-String
+        Check "merged file has both a video and an audio stream" (($probe -match "video") -and ($probe -match "audio")) $probe.Trim().Replace("`n", " ")
+    }
+}
+
+# --- a real video download through the app: yt-dlp + the merge above, on Windows ---
+try {
+    $videoBody = @{ url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"; kind = "video"; maxHeight = 240 } | ConvertTo-Json
+    $videoJob = Invoke-RestMethod -Uri "$baseUrl/api/jobs" -Method Post -ContentType "application/json" -Body $videoBody -TimeoutSec 30
+    $videoId = $videoJobs = $null
+    $videoId = $videoJob.jobs[0].id
+    $deadline = (Get-Date).AddSeconds(240)
+    $videoFinal = $null
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        $videoFinal = Invoke-RestMethod -Uri "$baseUrl/api/jobs/$videoId" -TimeoutSec 10
+        if ($videoFinal.status -in @("done", "failed", "canceled")) { break }
+    }
+    Check "video download finished" ($videoFinal.status -eq "done") ("status {0} code {1} error {2}" -f $videoFinal.status, $videoFinal.errorCode, $videoFinal.error)
+    if ($videoFinal.status -eq "done") {
+        Check "video landed in the Video category folder" ($videoFinal.filePath -like "*\Video\*") $videoFinal.filePath
+        Check "video file exists and is not empty" ((Test-Path $videoFinal.filePath) -and ((Get-Item $videoFinal.filePath).Length -gt 10000)) $videoFinal.filePath
+    }
+} catch {
+    Check "video download" $false $_.Exception.Message
+}
+
 # --- shutdown the first run ---
 try { $process.CloseMainWindow() | Out-Null } catch { }
 Start-Sleep -Seconds 2

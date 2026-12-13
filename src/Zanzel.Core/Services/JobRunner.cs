@@ -86,9 +86,10 @@ public sealed class JobRunner
         catch (ZanzelException ex)
         {
             job.Status = JobStatus.error;
-            job.Error = ex.Message;
+            job.Error = Explain(ex);
             job.ErrorCode = ex.Code;
             if (!string.IsNullOrWhiteSpace(ex.Detail)) job.AddLog(ex.Detail!);
+            StartupLog.Write($"job {job.Id} failed: {ex.Code}: {ex.Message} | {FirstLine(ex.Detail)}");
             job.Stage = "done";
             job.FinishedAt = DateTimeOffset.Now;
         }
@@ -98,6 +99,7 @@ public sealed class JobRunner
             job.Error = ex.Message;
             job.ErrorCode = "download_failed";
             job.AddLog(ex.ToString());
+            StartupLog.Write($"job {job.Id} failed with {ex.GetType().Name} 0x{ex.HResult:X8}: {ex.Message}");
             job.Stage = "done";
             job.FinishedAt = DateTimeOffset.Now;
         }
@@ -326,5 +328,31 @@ public sealed class JobRunner
     private static void TryDelete(string path)
     {
         try { if (File.Exists(path)) File.Delete(path); } catch { }
+    }
+
+    /// <summary>
+    /// A job that says only "the download failed" tells nobody anything. When the tool left
+    /// an error line behind, it goes into the message the window shows.
+    /// </summary>
+    private static string Explain(ZanzelException ex)
+    {
+        var line = FirstLine(ex.Detail);
+        if (line is null) return ex.Message;
+        if (ex.Message.Contains(line, StringComparison.OrdinalIgnoreCase)) return ex.Message;
+        return ex.Message + " (" + line + ")";
+    }
+
+    /// <summary>The most useful line of a tool's error output, or null.</summary>
+    private static string? FirstLine(string? detail)
+    {
+        if (string.IsNullOrWhiteSpace(detail)) return null;
+        var lines = detail.Split('\n')
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0)
+            .ToList();
+        if (lines.Count == 0) return null;
+        var error = lines.LastOrDefault(l => l.Contains("ERROR", StringComparison.OrdinalIgnoreCase));
+        var chosen = error ?? lines[^1];
+        return chosen.Length > 300 ? chosen[..300] : chosen;
     }
 }
