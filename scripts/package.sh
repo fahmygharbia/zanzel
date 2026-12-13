@@ -35,7 +35,7 @@ cp -r extension "$PAYLOAD/extension"
 cp README.md README.ar.md README.es.md README.fr.md TESTED.md LICENSE "$PAYLOAD/docs/"
 cp THIRD-PARTY.md PRIVACY.md docs/signpath-application.md "$PAYLOAD/docs/"
 cp licenses/FFMPEG-GPL-LICENSE.txt "$PAYLOAD/docs/"
-cp docs/screenshot-ar.png "$PAYLOAD/docs/" 2>/dev/null || true
+mkdir -p "$PAYLOAD/docs/screenshots" && cp docs/screenshots/*.png "$PAYLOAD/docs/screenshots/" 2>/dev/null || true
 
 echo "== portable folder =="
 STAGE="$ROOT/.stage/Zanzel-win-x64"

@@ -7,7 +7,7 @@ documento, archivo comprimido, instalador—, lo descarga y lo guarda en una car
 tipo. Todo ocurre en tu equipo: un servicio local en `127.0.0.1`, una ventana propia y una
 extensión para Chrome y Edge. No se envía nada a ningún servidor nuestro, porque no existe.
 
-![La ventana de Zanzel](docs/screenshot-ar.png)
+![La ventana de Zanzel](docs/screenshots/app-es-light.png)
 
 ## Instalar en Windows
 

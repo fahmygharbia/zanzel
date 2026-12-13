@@ -7,7 +7,9 @@ installer — downloads it, and files it into a folder for its type. It runs ent
 machine: a local service on `127.0.0.1`, a window of its own, and a Chrome/Edge extension.
 Nothing is sent to any server of ours, because there is none.
 
-![The Zanzel window](docs/screenshot-ar.png)
+![The Zanzel window, light](docs/screenshots/app-en-light.png)
+
+![The Zanzel window, dark](docs/screenshots/app-en-dark.png)
 
 ## Install on Windows
 

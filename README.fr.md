@@ -8,7 +8,7 @@ Tout se passe sur votre machine : un service local sur `127.0.0.1`, une fenêtre
 extension pour Chrome et Edge. Rien n'est envoyé à un serveur qui nous appartiendrait, il n'y en
 a pas.
 
-![La fenêtre de Zanzel](docs/screenshot-ar.png)
+![La fenêtre de Zanzel](docs/screenshots/app-fr-light.png)
 
 ## Installer sous Windows
 
