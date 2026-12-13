@@ -106,9 +106,9 @@ internal static class DesktopHost
             StartupLog.Write("window shown, creating the WebView2 environment");
             try
             {
-                var profile = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Zanzel", "WebView2");
+                // Keep the WebView2 profile inside the app's own data folder, so every
+                // data folder is a self-contained Zanzel (and a test can start clean).
+                var profile = Path.Combine(AppPaths.DataDir, "WebView2");
                 var environment = await CoreWebView2Environment.CreateAsync(null, profile);
                 await web.EnsureCoreWebView2Async(environment);
                 web.CoreWebView2.Navigate(url);

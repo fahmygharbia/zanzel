@@ -20,7 +20,7 @@ refuses anything that is not a loopback request.
 
 - Your settings, job history and a log file: `%LOCALAPPDATA%\Zanzel`.
 - Downloaded files: the folders you chose, by default `%USERPROFILE%\Downloads\Zanzel`.
-- A WebView2 profile for the app window: `%LOCALAPPDATA%\Zanzel\WebView2`.
+- A WebView2 profile for the app window: `%LOCALAPPDATA%\Zanzel\WebView2` (inside the data folder above).
 
 Uninstalling removes the program. Those folders are yours and stay until you delete them.
 
