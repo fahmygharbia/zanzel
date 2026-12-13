@@ -1,0 +1,57 @@
+# What was tested, and what was not
+
+Tested on a Linux x64 machine with .NET 10.0.405, yt-dlp 2026.10.21 and ffmpeg 8.1.3.
+The Windows build compiles for `win-x64` from the same source but was not run on Windows
+here; see the last section.
+
+## Tested for real (each item ran end to end, files verified with ffprobe)
+
+| # | What | Source | Result |
+|---|---|---|---|
+| 1 | Service starts and reports tool versions | local | `yt-dlp 2026.10.21`, `ffmpeg 8.1.3` |
+| 2 | Inspect a video: title, duration, 5 renditions | HLS test stream | 1080/720/480/288/184 |
+| 3 | Download a video at a chosen quality | HLS test stream | 635 s, 184p, 19.5 MB, plays |
+| 4 | Cut a 30 s segment of a video | HLS test stream | 30.03 s exactly |
+| 5 | Audio of a segment, extracted to MP3 | HLS test stream | 20.00 s, audio only, no video stream |
+| 6 | Compression is a real re-encode | HLS test stream | 3.1 MB → 1.9 MB, still plays |
+| 7 | Inspect a podcast playlist (RSS) | The Daily feed | 300 episodes with titles and durations |
+| 8 | Download only 2 chosen playlist items | The Daily feed | exactly 2 jobs, exactly 2 files |
+| 9 | A failing item does not stop the queue | broken URL + good job | failed with `not_found`, next job finished |
+| 10 | Cancel a running download | HLS test stream | status `canceled`, process tree killed |
+| 11 | Job history after restart | local | 9 jobs listed from disk |
+| 12 | Unit tests | `dotnet test` | 62 passed |
+
+Run them yourself:
+
+```bash
+dotnet test
+dotnet run --project src/Nazzel.Api &
+python3 scripts/e2e-test.py
+```
+
+## Tested by hand / by reading, not by a full run
+
+- **The four languages**: every language file loads, key sets are identical, Arabic is
+  right-to-left (covered by unit tests), and the UI was checked visually in Arabic.
+  Spanish and French text is translated but not reviewed by a native speaker.
+- **The web UI**: rendered in headless Chrome at 1100 px and inspected: inspect panel,
+  queue, statuses, translated error text. Settings and help views were checked in the DOM,
+  not photographed.
+- **The browser extension**: loads without syntax errors and the API it calls is the same
+  one exercised by the live test, but it was not loaded into a real Chrome profile here
+  (no browser profile in this environment). **Load it once on your machine to confirm.**
+- **The Windows tray app**: compiles for `win-x64`; it was not executed (no Windows here).
+  If it misbehaves, `start-nazzel.bat` runs the service directly without it.
+- **Cookies-from-browser**: the argument is passed and unit-tested; it was not exercised
+  against a real browser profile.
+
+## Not tested at all
+
+- **YouTube**. YouTube blocks automated downloads from this machine with a bot check.
+  Everything else in the pipeline is proven against other sources; the YouTube path is the
+  one thing to verify on your own machine, and if it asks for a human check, set
+  **Settings → Cookies from browser** to Chrome or Edge while signed in to YouTube.
+- Sites that need a login or a paid account.
+- Very large playlists (over 500 items per request are refused by design).
+- Windows-specific paths (long paths, OneDrive folders, non-ASCII usernames). Filenames are
+  sanitized for Windows and unit-tested, but the real Windows file system was not available.
