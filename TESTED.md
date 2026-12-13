@@ -45,7 +45,8 @@ run only counts when the job is green.
 
 - The app starts, its window appears, the window fits inside the work area, and its left edge is
   the page's own colour (no frame strip).
-- The page does not scroll sideways at the runner's 1024x720 screen.
+- The page does not scroll sideways: checked at 1024x720, then the real window is resized to
+  800x600 and 1280x800 and the page is checked again at each size.
 - The service answers on its port, the bundled `yt-dlp`, `ffmpeg` and `ffprobe` are found, and
   `ffmpeg` prints its version and merges a video with an audio stream using `-c copy`.
 - A real image downloads into the `Images` folder; a real HLS stream downloads at 240p into
@@ -54,7 +55,8 @@ run only counts when the job is green.
 - **The quality control opens on a real mouse click**: the test clicks where a person clicks, the
   list is on top and open, and choosing a quality changes the value and closes the list.
 - A name full of characters Windows forbids still downloads, with a cleaned name of 104 characters.
-- A job that cannot work fails with a readable reason, and the screen showing it is captured.
+- A job that cannot work fails with a readable reason (`The site answered 404 Not Found.`), the
+  failed job comes into view on its own, and the screen showing it is captured.
 - The extension folder ships with the app, a browser that can load it is found, and a ping from
   the extension turns the screen from "not connected" to "connected".
 - A playlist of 300 episodes shows a length and a thumbnail on every row, totals above the list,
