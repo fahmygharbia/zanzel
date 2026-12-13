@@ -830,6 +830,7 @@ function renderCategoryFolders() {
     const input = document.createElement('input');
     input.type = 'text';
     input.spellcheck = false;
+    input.dir = 'ltr';
     input.dataset.category = category;
     input.placeholder = state.settings.projectFolder
       ? state.settings.projectFolder + '/' + category
