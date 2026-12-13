@@ -24,6 +24,8 @@ here; see the last section.
 | 14 | Job history after restart | local | 10 jobs listed from disk |
 | 15 | Unit tests | `dotnet test` | 67 passed |
 | 16 | The trimmed build still works | trimmed linux-x64 publish | health, i18n, inspect and a real download |
+| 17 | Schedule a download for later | HLS test stream | waited as `scheduled`, then finished |
+| 18 | Settings round-trip (speed, subtitles, folders, clipboard, notifications) | unit tests | saved and reloaded |
 
 Run them yourself:
 
@@ -48,6 +50,25 @@ python3 scripts/e2e-test.py
   If it misbehaves, `start-nazzel.bat` runs the service directly without it.
 - **Cookies-from-browser**: the argument is passed and unit-tested; it was not exercised
   against a real browser profile.
+
+## The playlist he gave us (his own YouTube playlist)
+
+`https://www.youtube.com/playlist?list=PLSDQgpYHlexE`
+
+Run through the running service, not through yt-dlp directly:
+
+- **Inspect: works.** 19 items, with titles, durations and URLs, and the playlist title
+  ("إزاي تبدأ تجارة إلكترونية في مصر من الصفر", channel Ahmed Omar).
+- **Download: fails.** The first item returns `errorCode: bot_check`, and yt-dlp's own text is:
+  `ERROR: [youtube] dYUtegd94q4: Sign in to confirm you're not a bot. This helps protect our
+  community. Use --cookies-from-browser or --cookies for the authentication.`
+- yt-dlp also warns: `No supported JavaScript runtime could be found ... YouTube extraction
+  without a JS runtime has been deprecated`.
+
+So: 19 inspected, 0 downloaded, and the reason is YouTube's bot check plus a missing
+JavaScript runtime, not the app. On Windows both are fixable in a minute:
+`winget install DenoLand.Deno`, then Settings → Cookies from browser → Chrome or Edge while
+signed in to YouTube.
 
 ## Not tested at all
 

@@ -241,7 +241,20 @@ def main():
     record("resume a paused download", resumed["status"] == "done",
            f"status {resumed['status']}, {resumed.get('fileSize', 0)//1024} KB")
 
-    # 12. history survives
+    # 12. scheduling: a job with a future start time waits, then runs by itself
+    when = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() + 5)) + "Z"
+    created = api("/api/jobs", "POST", {
+        "url": HLS, "kind": "audio", "audioFormat": "mp3",
+        "segment": {"start": 400, "end": 405}, "startAt": when
+    })
+    sched_id = created["jobs"][0]["id"]
+    early = api(f"/api/jobs/{sched_id}")
+    scheduled_ok = early["status"] == "scheduled"
+    finished = wait_for(sched_id, timeout=180)
+    record("schedule a download for later", scheduled_ok and finished["status"] == "done",
+           f"waited as '{early['status']}', then {finished['status']}")
+
+    # 13. history survives
     jobs = api("/api/jobs")["jobs"]
     record("job history is listed", len(jobs) >= 7, f"{len(jobs)} jobs")
 
