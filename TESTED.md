@@ -103,3 +103,24 @@ signed in to YouTube.
 Not checked here, because it needs a Windows machine: the window actually opening, WebView2
 loading the UI, the tray icon, single instance, `msiexec` installing, the shortcuts appearing,
 the Add or Remove Programs entry, uninstall, and ffmpeg/yt-dlp executing from `app/bin`.
+
+### 1.0.0 fix: the window on its own STA thread
+
+The first Windows run failed with `0x80010106 RPC_E_CHANGED_MODE`: the WebView2 environment
+was created on the process's main thread, which the .NET host had already put in an MTA
+apartment, and COM refuses to change the apartment mode of a thread that already has one.
+
+What changed, and how it is proven without a Windows machine:
+
+| Claim | Evidence in the source |
+|---|---|
+| The window never touches the process's main thread | `DesktopHost.Run` has exactly one call site: the lambda of `new Thread(...)` in `Program.cs` |
+| That thread is STA before it starts | `uiThread.SetApartmentState(ApartmentState.STA);` runs before `uiThread.Start();` |
+| A wrong apartment fails loudly instead of surfacing as a COM error | `Run` reads `Thread.CurrentThread.GetApartmentState()` and throws if it is not `STA` |
+| Zanzel never sets an apartment itself | no `CoInitialize` or `CoInitializeEx` call anywhere in `src/` |
+| A missing runtime is reported only when it is missing | `catch (WebView2RuntimeNotFoundException)` is the only path to that message |
+| Every other failure shows its own truth | the general handler shows `ex.Message` and `ex.GetType().Name` with `0x{HResult:X8}` |
+
+Still needs a Windows machine: that the window actually appears, that WebView2 loads the UI,
+the tray icon, and single instance. The apartment setup is proven by construction, not by
+execution.

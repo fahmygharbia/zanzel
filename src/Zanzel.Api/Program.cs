@@ -260,9 +260,20 @@ try
 {
 #if ZANZEL_DESKTOP
     // The desktop build starts the service, then shows its own window instead of a tab.
+    // The window gets a thread of its own, created as an STA apartment before it starts:
+    // WebView2 and WinForms both need STA, and the thread this method runs on has already
+    // been through the .NET host and may be MTA. Handing COM a second, different apartment
+    // mode on that thread is exactly the 0x80010106 RPC_E_CHANGED_MODE failure.
     app.StartAsync().GetAwaiter().GetResult();
     var boundUrl = app.Urls.FirstOrDefault() ?? $"http://127.0.0.1:{port}";
-    DesktopHost.Run(app, boundUrl);
+    var uiThread = new Thread(() => DesktopHost.Run(app, boundUrl))
+    {
+        Name = "Zanzel UI",
+        IsBackground = false,
+    };
+    uiThread.SetApartmentState(ApartmentState.STA);
+    uiThread.Start();
+    uiThread.Join();
 #else
     app.Run();
 #endif

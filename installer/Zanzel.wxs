@@ -146,6 +146,9 @@
             </Directory>
           </Directory>
           <Directory Id="DOCSDIR" Name="docs">
+            <Component Id="cf3fa99a0c4e6e7a30ac9fce2" Guid="F3FA99A0-C4E6-E7A3-0AC9-FCE2CC9BADF7">
+              <File Id="ff3fa99a0c4e6e7a30ac9fce2" Source="../release/payload/docs/FFMPEG-GPL-LICENSE.txt" Name="FFMPEG-GPL-LICENSE.txt" KeyPath="yes" />
+            </Component>
             <Component Id="c2431b8e04ac20757cd059cc8" Guid="2431B8E0-4AC2-0757-CD05-9CC8FB0AC1B4">
               <File Id="f2431b8e04ac20757cd059cc8" Source="../release/payload/docs/LICENSE" Name="LICENSE" KeyPath="yes" />
             </Component>
@@ -215,6 +218,7 @@
       <ComponentRef Id="c0020bc22df5d1f8a060749c7" />
       <ComponentRef Id="c5924138c8cc86f7424cba09c" />
       <ComponentRef Id="ce171a2798ce96d14794f9cce" />
+      <ComponentRef Id="cf3fa99a0c4e6e7a30ac9fce2" />
       <ComponentRef Id="c2431b8e04ac20757cd059cc8" />
       <ComponentRef Id="cc2379f8b339154427c11bc49" />
       <ComponentRef Id="cda753f9f6283ee2fe8455cbf" />

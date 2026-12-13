@@ -10,6 +10,11 @@ namespace Zanzel.Api;
 /// The Windows face of Zanzel: one window with the app icon and title, the UI inside
 /// WebView2, a tray icon with Exit, and a single instance guard. No console window is
 /// attached because the executable is built for the Windows GUI subsystem.
+///
+/// Everything here must run on a single-threaded apartment (STA) thread. The caller
+/// creates that thread and sets its apartment before starting it; this class checks it
+/// rather than assuming it, because a wrong apartment surfaces as
+/// 0x80010106 RPC_E_CHANGED_MODE from deep inside COM, with no hint of the real cause.
 /// </summary>
 internal static class DesktopHost
 {
@@ -26,6 +31,12 @@ internal static class DesktopHost
 
     public static void Run(WebApplication app, string url)
     {
+        var apartment = Thread.CurrentThread.GetApartmentState();
+        if (apartment != ApartmentState.STA)
+            throw new InvalidOperationException(
+                $"Zanzel's window must run on an STA thread, but this thread is {apartment}. " +
+                "This is a bug in Zanzel, not something to fix on this computer.");
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
@@ -83,16 +94,21 @@ internal static class DesktopHost
                 await web.EnsureCoreWebView2Async(environment);
                 web.CoreWebView2.Navigate(url);
             }
+            catch (WebView2RuntimeNotFoundException ex)
+            {
+                // Only this exception means the runtime is genuinely absent.
+                ShowFailure(window,
+                    "The Microsoft Edge WebView2 runtime is not installed on this computer.\n\n" +
+                    "Windows 10 and 11 normally include it. If it is missing, install it once from " +
+                    "https://developer.microsoft.com/microsoft-edge/webview2/ and open Zanzel again.",
+                    ex);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Zanzel needs the Microsoft Edge WebView2 runtime, which is part of Windows 10 and 11.\n\n" +
-                    "If it is missing, install it from https://developer.microsoft.com/microsoft-edge/webview2/ and open Zanzel again.\n\n" +
-                    ex.Message,
-                    "Zanzel",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                window.Close();
+                // Anything else is reported as itself. Never dressed up as a missing component.
+                ShowFailure(window,
+                    "Zanzel could not open its window.\n\n" + ex.Message,
+                    ex);
             }
         };
 
@@ -111,6 +127,13 @@ internal static class DesktopHost
         {
             try { app.StopAsync().GetAwaiter().GetResult(); } catch { }
         }
+    }
+
+    private static void ShowFailure(Form window, string message, Exception ex)
+    {
+        var detail = $"\n\nDetails: {ex.GetType().Name}, error code 0x{ex.HResult:X8}";
+        MessageBox.Show(window, message + detail, "Zanzel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        window.Close();
     }
 }
 #endif
