@@ -213,7 +213,9 @@ internal static class DesktopHost
     {
         static string Unquote(string? json) => (json ?? "").Trim().Trim('"').Replace("\\\"", "\"");
 
-        // 1. Fill the box and press Inspect. Synchronous: ExecuteScriptAsync does not await promises.
+        // 1. Fill the box and press Inspect once the page has finished loading its words. Before
+        // that the button still shows its key and pressing it does nothing, which looks exactly
+        // like a broken control.
         await web.ExecuteScriptAsync(@"
 (function () {
   const url = document.querySelector('#url-input');
@@ -221,82 +223,101 @@ internal static class DesktopHost
   if (!url || !form) return 'no-form';
   url.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   url.dispatchEvent(new Event('input', { bubbles: true }));
-  const toastNode = document.querySelector('#toast');
-  window.__zanzelToasts = [];
-  if (toastNode) {
-    new MutationObserver(() => {
-      const text = (toastNode.textContent || '').trim();
-      if (text) window.__zanzelToasts.push(text);
-    }).observe(toastNode, { childList: true, characterData: true, subtree: true, attributes: true });
-  }
-  const button = document.querySelector('#inspect-btn');
-  if (button) { button.click(); return 'clicked'; }
-  form.requestSubmit();
-  return 'submitted';
+  return 'filled';
 })()");
 
-        // 2. Poll until the quality control has options, then describe it.
+        var ready = false;
+        for (var i = 0; i < 60 && !ready; i++)
+        {
+            var label = Unquote(await web.ExecuteScriptAsync(
+                "(function(){const b=document.querySelector('#inspect-btn');return b?b.textContent.trim():'';})()"));
+            ready = label.Length > 0 && label != "url.inspect";
+            if (!ready) await Task.Delay(500);
+        }
+        if (!ready) return "{\"step\":\"page-never-translated\"}";
+
+        await web.ExecuteScriptAsync("document.querySelector('#inspect-btn').click(); 'clicked'");
+
+        // 2. Wait for the quality list to have something in it.
         const string probe = @"
 (function () {
   const field = document.querySelector('#quality-field');
+  const button = document.querySelector('#quality-btn');
+  const list = document.querySelector('#quality-list');
   const select = document.querySelector('#quality-select');
-  if (!select) return JSON.stringify({ step: 'no-select' });
-  const r = select.getBoundingClientRect();
-  const cx = Math.round(r.left + r.width / 2);
-  const cy = Math.round(r.top + r.height / 2);
-  const top = document.elementFromPoint(cx, cy);
-  const cs = getComputedStyle(select);
-  let openSupported = false;
-  try { document.querySelector('#quality-select').matches(':open'); openSupported = true; } catch (e) { }
+  if (!button || !list || !select) return JSON.stringify({ step: 'no-control' });
   return JSON.stringify({
     step: 'ready',
-    hiddenField: field ? field.hidden : null,
     resultHidden: document.querySelector('#result') ? document.querySelector('#result').hidden : null,
     toasts: (window.__zanzelToasts || []).slice(-3),
-    inspectBusy: (document.querySelector('#inspect-btn') || {}).textContent || '',
     options: select.options.length,
-    rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
-    pointerEvents: cs.pointerEvents,
-    visibility: cs.visibility,
-    display: cs.display,
-    disabled: select.disabled,
-    topIsSelect: top === select,
-    topTag: top ? top.tagName + (top.id ? '#' + top.id : '') : null,
-    openSupported: openSupported,
-    wasOpen: openSupported ? select.matches(':open') : null
+    items: list.querySelectorAll('.dd-item').length,
+    label: (button.querySelector('.dd-label') || {}).textContent || '',
+    disabled: button.disabled,
+    listHidden: list.hidden
   });
 })()";
 
-        // Inspecting a stream runs the downloader's own probe, which can take a while on a cold
-        // network, so give it up to 90 seconds before calling the control unusable.
         var state = "";
-        var waited = 0;
         for (var i = 0; i < 180; i++)
         {
             state = Unquote(await web.ExecuteScriptAsync(probe));
-            if (state.Contains("\"step\":\"ready\"") && !state.Contains("\"options\":0")) break;
+            if (state.Contains("\"items\":") && !state.Contains("\"items\":0")) break;
             await Task.Delay(500);
-            waited += 500;
         }
-        state = state.TrimEnd('}') + ",\"waitedMs\":" + waited + "}";
         if (!state.Contains("ready")) return state;
 
-        // 3. Click it where a person would, through the DevTools protocol so it is a real mouse click.
-        var rectJson = await web.ExecuteScriptAsync(
-            "(function(){const s=document.querySelector('#quality-select');const r=s.getBoundingClientRect();return JSON.stringify([Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]);})()");
-        var parts = Unquote(rectJson).Trim('[', ']').Split(',');
-        if (parts.Length == 2 && int.TryParse(parts[0], out var x) && int.TryParse(parts[1], out var y))
+        // 3. Click the control the way a person does, then look at what is on screen.
+        var centreJson = await web.ExecuteScriptAsync(
+            "(function(){const b=document.querySelector('#quality-btn');const r=b.getBoundingClientRect();return JSON.stringify([Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]);})()");
+        var point = Unquote(centreJson).Trim('[', ']').Split(',');
+        if (point.Length == 2 && int.TryParse(point[0], out var px) && int.TryParse(point[1], out var py))
         {
             foreach (var kind in new[] { "mousePressed", "mouseReleased" })
             {
                 await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",
-                    "{\"type\":\"" + kind + "\",\"x\":" + x + ",\"y\":" + y + ",\"button\":\"left\",\"clickCount\":1}");
+                    "{\"type\":\"" + kind + "\",\"x\":" + px + ",\"y\":" + py + ",\"button\":\"left\",\"clickCount\":1}");
             }
         }
-        await Task.Delay(400);
-        var after = Unquote(await web.ExecuteScriptAsync(
-            "(function(){const s=document.querySelector('#quality-select');let o=null;try{o=s.matches(':open');}catch(e){}return JSON.stringify({wasOpen:o});})()"));
-        return state.TrimEnd('}') + ",\"afterClick\":" + after + "}";
+        await Task.Delay(300);
+        var opened = Unquote(await web.ExecuteScriptAsync(@"
+(function () {
+  const list = document.querySelector('#quality-list');
+  const button = document.querySelector('#quality-btn');
+  const r = list.getBoundingClientRect();
+  const cx = Math.round(r.left + Math.min(r.width / 2, 40));
+  const cy = Math.round(r.top + 14);
+  const top = document.elementFromPoint(cx, cy);
+  return JSON.stringify({
+    listHidden: list.hidden,
+    listRect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+    listOnTop: !!(top && list.contains(top)),
+    expanded: button.getAttribute('aria-expanded')
+  });
+})()"));
+
+        // 4. Choose the second quality, which is what a person came to do.
+        await web.ExecuteScriptAsync(@"
+(function () {
+  const list = document.querySelector('#quality-list');
+  const items = list.querySelectorAll('.dd-item');
+  if (items.length > 1) items[1].click();
+  return 'chosen';
+})()");
+        await Task.Delay(300);
+        var chosen = Unquote(await web.ExecuteScriptAsync(@"
+(function () {
+  const select = document.querySelector('#quality-select');
+  const button = document.querySelector('#quality-btn');
+  const list = document.querySelector('#quality-list');
+  return JSON.stringify({
+    value: select.value,
+    label: (button.querySelector('.dd-label') || {}).textContent || '',
+    listHiddenAfterPick: list.hidden
+  });
+})()"));
+
+        return state.TrimEnd('}') + ",\"opened\":" + opened + ",\"chosen\":" + chosen + "}";
     }
 
     private static void ShowFailure(Form window, string message, Exception ex)

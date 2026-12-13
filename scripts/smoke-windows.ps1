@@ -211,9 +211,9 @@ if (Test-Path -LiteralPath $logPath) {
         $json = $uiLine.Matches[0].Groups[1].Value
         Write-Host "uitest: $json"
         $ui = $json | ConvertFrom-Json
-        Check "the quality control has options" ($ui.options -gt 1) ("{0} options" -f $ui.options)
-        Check "nothing covers the quality control" ($ui.topIsSelect -eq $true) ("topmost element: {0}" -f $ui.topTag)
-        Check "the quality control accepts clicks" (($ui.pointerEvents -eq "auto") -and ($ui.disabled -eq $false) -and ($ui.visibility -eq "visible") -and ($ui.display -ne "none")) ("pointer-events {0}, disabled {1}, visibility {2}, display {3}" -f $ui.pointerEvents, $ui.disabled, $ui.visibility, $ui.display)
+        Check "the quality list fills up" ($ui.items -gt 1) ("{0} qualities, first label '{1}'" -f $ui.items, $ui.label)
+        Check "clicking the quality control opens the list" (($ui.opened.listHidden -eq $false) -and ($ui.opened.listOnTop -eq $true) -and ($ui.opened.expanded -eq "true")) ("hidden {0}, on top {1}, aria-expanded {2}, list at {3}" -f $ui.opened.listHidden, $ui.opened.listOnTop, $ui.opened.expanded, ($ui.opened.listRect -join ","))
+        Check "choosing a quality changes the value" (($ui.chosen.value -ne "best") -and ($ui.chosen.label.Length -gt 0) -and ($ui.chosen.listHiddenAfterPick -eq $true)) ("value {0}, label '{1}', list closed after picking {2}" -f $ui.chosen.value, $ui.chosen.label, $ui.chosen.listHiddenAfterPick)
     } else {
         Check "the quality control reports its state" $false "no uitest line in the log"
     }
@@ -364,6 +364,29 @@ try {
 try { $process.CloseMainWindow() | Out-Null } catch { }
 Start-Sleep -Seconds 2
 if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+
+# --- a job that fails: the reason must be on screen, and the screen is captured for review ---
+try {
+    $failUrl = "https://test-streams.mux.dev/no-such-file-$([guid]::NewGuid().ToString('N')).mp4"
+    $failBody = @{ url = $failUrl; kind = "file" } | ConvertTo-Json
+    $failJob = Invoke-RestMethod -Uri "$baseUrl/api/jobs" -Method Post -ContentType "application/json" -Body $failBody -TimeoutSec 30
+    $failId = $failJob.jobs[0].id
+    $failFinal = $null
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        $failFinal = Invoke-RestMethod -Uri "$baseUrl/api/jobs/$failId" -TimeoutSec 10
+        if ($failFinal.status -in @("done", "failed", "canceled")) { break }
+    }
+    Check "a download that cannot work fails" ($failFinal.status -eq "failed") ("status {0}" -f $failFinal.status)
+    Check "the failure carries a reason a person can read" (-not [string]::IsNullOrWhiteSpace($failFinal.error)) ("error: {0}" -f $failFinal.error)
+    Start-Sleep -Seconds 5   # let the window pick the job up on its own poll
+    $failShot = Join-Path $shots "window-failure.png"
+    $captured = Save-ClientScreenshot -Handle $window.Handle -Path $failShot
+    Check "failure screen captured" ($captured -and (Test-Path -LiteralPath $failShot)) $failShot
+} catch {
+    Check "a download that cannot work fails" $false $_.Exception.Message
+}
 
 # --- captures: the app as a person sees it, one image per language, plus both themes ---
 if (-not $SkipCaptures) {

@@ -437,6 +437,7 @@ function renderResult() {
     if (match) select.value = 'h:' + match.height;
   }
   if (formats.length === 0) select.disabled = true; else select.disabled = false;
+  syncDropdown('quality');
 
   // playlist
   const playlistField = $('#playlist-field');
@@ -1073,6 +1074,102 @@ function bindEvents() {
   });
 }
 
+
+/* ---------- dropdown ---------- */
+// The visible control is a button and a list; the hidden select keeps the value, so every
+// existing reader of #quality-select still works.
+function syncDropdown(id) {
+  const wrap = document.querySelector('.dd[data-dd="' + id + '"]');
+  if (!wrap) return;
+  const select = wrap.parentElement.querySelector('select');
+  const button = wrap.querySelector('.dd-btn');
+  const list = wrap.querySelector('.dd-list');
+  const label = wrap.querySelector('.dd-label');
+  if (!select || !button || !list) return;
+
+  list.innerHTML = '';
+  Array.from(select.options).forEach((option) => {
+    const item = document.createElement('li');
+    item.className = 'dd-item' + (option.value === select.value ? ' active' : '');
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
+    item.dataset.value = option.value;
+    item.textContent = option.textContent;
+    item.addEventListener('click', () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      closeDropdown(id);
+      syncDropdown(id);
+    });
+    list.appendChild(item);
+  });
+
+  const current = select.options[select.selectedIndex];
+  label.textContent = current ? current.textContent : '';
+  button.disabled = select.disabled;
+  button.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
+}
+
+function openDropdown(id) {
+  document.querySelectorAll('.dd').forEach((other) => {
+    if (other.dataset.dd !== id) closeDropdown(other.dataset.dd);
+  });
+  const wrap = document.querySelector('.dd[data-dd="' + id + '"]');
+  if (!wrap) return;
+  const list = wrap.querySelector('.dd-list');
+  const button = wrap.querySelector('.dd-btn');
+  if (!list || button.disabled) return;
+  list.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  const active = list.querySelector('.dd-item.active');
+  if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+}
+
+function closeDropdown(id) {
+  const wrap = document.querySelector('.dd[data-dd="' + id + '"]');
+  if (!wrap) return;
+  const list = wrap.querySelector('.dd-list');
+  const button = wrap.querySelector('.dd-btn');
+  if (list) list.hidden = true;
+  if (button) button.setAttribute('aria-expanded', 'false');
+}
+
+function toggleDropdown(id) {
+  const wrap = document.querySelector('.dd[data-dd="' + id + '"]');
+  if (!wrap) return;
+  const list = wrap.querySelector('.dd-list');
+  if (list && list.hidden) openDropdown(id); else closeDropdown(id);
+}
+
+function bindDropdowns() {
+  document.querySelectorAll('.dd').forEach((wrap) => {
+    const id = wrap.dataset.dd;
+    const button = wrap.querySelector('.dd-btn');
+    if (button) {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleDropdown(id);
+      });
+      button.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openDropdown(id);
+        }
+        if (event.key === 'Escape') closeDropdown(id);
+      });
+    }
+  });
+  document.addEventListener('click', (event) => {
+    document.querySelectorAll('.dd').forEach((wrap) => {
+      if (!wrap.contains(event.target)) closeDropdown(wrap.dataset.dd);
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') document.querySelectorAll('.dd').forEach((wrap) => closeDropdown(wrap.dataset.dd));
+  });
+}
+
 async function init() {
   applyTheme(localStorage.getItem('zanzel.theme') || 'auto');
   watchSystemTheme();
@@ -1081,6 +1178,7 @@ async function init() {
   await loadSettings();
   await applyLang(pickLanguage());
   bindEvents();
+  bindDropdowns();
   await refreshJobs();
   startPolling();
 
